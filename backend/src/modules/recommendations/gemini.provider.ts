@@ -14,7 +14,7 @@ export function createGeminiProvider(options: {
 }): RecommendationProvider | undefined {
   const apiKey = options.apiKey.trim();
   const model = options.model.trim();
-  if (!apiKey || !model) return undefined;
+  if (!apiKey || !model || /(^|-|\/)tts($|-|\/)/iu.test(model)) return undefined;
 
   const client = new GoogleGenAI({
     apiKey,

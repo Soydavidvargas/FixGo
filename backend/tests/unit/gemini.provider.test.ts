@@ -130,4 +130,11 @@ describe('Gemini provider', () => {
     });
     expect(outbound.config).not.toHaveProperty('tools');
   });
+
+  it('deshabilita un modelo TTS configurado por error', () => {
+    expect(
+      createGeminiProvider({ apiKey: 'fixture-key', model: 'gemini-3.1-flash-tts-preview' }),
+    ).toBeUndefined();
+    expect(initialize).not.toHaveBeenCalled();
+  });
 });

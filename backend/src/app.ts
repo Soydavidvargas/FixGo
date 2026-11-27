@@ -17,6 +17,7 @@ import { createOriginGuard } from './middlewares/originGuard.js';
 import { createAiRateLimiter, createLoginRateLimiter } from './middlewares/rateLimit.middleware.js';
 import { requestIdMiddleware } from './middlewares/requestId.js';
 import type { ActiveCategorySummary } from './modules/recommendations/recommendations.contract.js';
+import { createRecommendationsRouter } from './modules/recommendations/recommendations.routes.js';
 import { createAdminRouter } from './routes/admin.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { createCatalogRouter } from './routes/catalog.routes.js';
@@ -139,19 +140,19 @@ export function createApp(options: CreateAppOptions): Express {
   app.use('/api/v1', createReviewRouter({ requireAuth }));
   app.use('/api/v1/admin', createAdminRouter({ requireAuth }));
 
-  if (options.recommendationsRouterFactory) {
-    app.use(
-      '/api/v1',
-      options.recommendationsRouterFactory({
-        env: options.env,
-        logger,
-        requireAuth,
-        requireClientRole,
-        aiRateLimiter,
-        getActiveCategories: getActiveCategoriesForAI,
-      }),
-    );
-  }
+  const recommendationsRouterFactory =
+    options.recommendationsRouterFactory ?? createRecommendationsRouter;
+  app.use(
+    '/api/v1',
+    recommendationsRouterFactory({
+      env: options.env,
+      logger,
+      requireAuth,
+      requireClientRole,
+      aiRateLimiter,
+      getActiveCategories: getActiveCategoriesForAI,
+    }),
+  );
 
   if (options.configureBeforeErrorHandlers) {
     options.configureBeforeErrorHandlers(app);
