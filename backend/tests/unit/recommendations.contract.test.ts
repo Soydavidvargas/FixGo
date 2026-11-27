@@ -70,6 +70,18 @@ describe('recommendations.contract', () => {
       expect(result.needsClarification).toBe(true);
     });
 
+    it.each([
+      { categoryId: '507f1f77bcf86cd799439011', needsClarification: true },
+      { categoryId: null, needsClarification: false },
+    ])('uses manual selection when category and clarification disagree', (raw) => {
+      const result = validateRecommendationOutput(
+        { ...raw, explanation: 'Esta explicación no debe conservarse.' },
+        activeCategoryIds,
+      );
+
+      expect(result).toEqual(createManualFallbackResult('ambiguous'));
+    });
+
     it('falls back to manual selection when categoryId is not in active catalog', () => {
       const result = validateRecommendationOutput(
         {

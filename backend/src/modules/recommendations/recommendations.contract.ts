@@ -110,7 +110,7 @@ export function createManualFallbackResult(
 
 /**
  * Validates raw provider output against AIResult schema and active catalog IDs.
- * Converts invalid schemas or unknown category IDs into a safe manual fallback.
+ * Converts invalid schemas, inconsistent results, or unknown IDs into manual fallback.
  */
 export function validateRecommendationOutput(
   raw: unknown,
@@ -121,7 +121,10 @@ export function validateRecommendationOutput(
     return createManualFallbackResult('invalid_output');
   }
 
-  const { categoryId } = parsed.data;
+  const { categoryId, needsClarification } = parsed.data;
+  if (needsClarification !== (categoryId === null)) {
+    return createManualFallbackResult('ambiguous');
+  }
   if (categoryId !== null && !activeCategoryIds.includes(categoryId)) {
     return createManualFallbackResult('unknown_category');
   }
