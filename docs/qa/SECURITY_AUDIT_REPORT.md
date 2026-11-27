@@ -1,5 +1,16 @@
 # Auditoría de seguridad del Sprint 2
 
+## Seguimiento de aceptación (candidato `sprint2/backend`)
+
+- **SEC-07 · Media · Resuelto en candidato.** Además de la serialización distribuida con lease CAS en `system_locks`, `SystemLockModel` emite un `fencingToken` monotónico y `setUserActiveAdmin` verifica `assertOwnership()` y exige `{ active: true, adminFenceToken }` en el `findOneAndUpdate` de MongoDB. Probado ante concurrencia ordinaria, vencimiento de lease antes del chequeo y relevo concurrente tras el chequeo, preservando un `ADMIN` activo y su sesión después de reconectar MongoDB.
+- **OAS-15 · Resuelto en candidato.** Restaurado `openapi.yaml` en UTF-8 limpio sin mojibake, declarando `'413'` (`#/components/schemas/Error`) en las 13 operaciones con `requestBody`; verificado en límites UTF-8 de 32.768 y 32.769 bytes y en las 29 operaciones OpenAPI.
+- **SEC-08 · Alta operativa · Abierto (dependencia del propietario).** Revocación de clave expuesta y provisión de clave nueva pendientes del propietario; backend habilitado por defecto para operar sin clave mediante `GEMINI_ENABLED=false` y selección manual conservando el adaptador Gemini intacto.
+- **SEC-04 · Control verificado.** Atributos `Secure`, `HttpOnly` y `SameSite=Lax` confirmados en modo producción; TLS desplegado permanece para Sprint 4.
+- **SEC-05 · Control verificado.** Swagger UI y `openapi.json` deshabilitados por defecto en producción (`ENABLE_SWAGGER=false`).
+- **SEC-09 · Aclarado y verificado.** Reseñas públicas (`GET /api/v1/technicians/:id/reviews`) omiten `requestId` y `clientId`.
+
+---
+
 CODEX-02 · 27 de noviembre de 2026 · Revisión parcial de código y diseño
 
 Se revisaron el contrato, configuración de entorno y MongoDB, montaje Express, logs, errores, Origin, salud y el contrato local de recomendaciones de la copia descrita en el [informe de pruebas](SPRINT2_TEST_REPORT.md). La severidad es contextual para esta etapa. CRITICAL y HIGH se reservan para impactos graves respaldados por evidencia. La cobertura de control y las pruebas pendientes están en la [lista de seguridad](SECURITY_CHECKLIST.md).

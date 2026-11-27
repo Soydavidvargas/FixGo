@@ -12,10 +12,12 @@ import { createRecommendationService } from './recommendations.service.js';
 
 export function createRecommendationsRouter(deps: RecommendationsMountDeps): Router {
   const router = Router();
-  const provider = createGeminiProvider({
-    apiKey: deps.env.GEMINI_API_KEY,
-    model: deps.env.GEMINI_MODEL,
-  });
+  const provider = deps.env.GEMINI_ENABLED
+    ? createGeminiProvider({
+        apiKey: deps.env.GEMINI_API_KEY,
+        model: deps.env.GEMINI_MODEL,
+      })
+    : undefined;
   const service = createRecommendationService({ provider, logger: deps.logger });
   const budgetMs = Math.min(deps.env.AI_TIMEOUT_MS, AI_INPUT_CONSTRAINTS.maxTimeoutMs);
 

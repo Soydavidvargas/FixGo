@@ -81,4 +81,24 @@ describe('parseEnv', () => {
     });
     expect(prodEnabled.ENABLE_SWAGGER).toBe(true);
   });
+
+  it('defaults GEMINI_ENABLED to false without API key and honors explicit GEMINI_ENABLED=false', () => {
+    const noKey = parseEnv(VALID_BASE_ENV);
+    expect(noKey.GEMINI_ENABLED).toBe(false);
+
+    const disabledWithKey = parseEnv({
+      ...VALID_BASE_ENV,
+      GEMINI_ENABLED: 'false',
+      GEMINI_API_KEY: 'synthetic-key-ignored-when-disabled',
+      GEMINI_MODEL: 'gemini-3.1-flash-lite',
+    });
+    expect(disabledWithKey.GEMINI_ENABLED).toBe(false);
+
+    const implicitEnabled = parseEnv({
+      ...VALID_BASE_ENV,
+      GEMINI_API_KEY: 'synthetic-key-enabled',
+      GEMINI_MODEL: 'gemini-3.1-flash-lite',
+    });
+    expect(implicitEnabled.GEMINI_ENABLED).toBe(true);
+  });
 });

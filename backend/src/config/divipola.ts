@@ -1,3 +1,5 @@
+import { COLOMBIA_MUNICIPALITY_CODE_LIST } from './divipola.data.js';
+
 /**
  * Valid Colombian DIVIPOLA department codes (32 departments + Bogotá D.C. = 33).
  */
@@ -37,6 +39,13 @@ export const COLOMBIA_DEPARTMENT_CODES: ReadonlySet<string> = new Set([
   '99', // Vichada
 ]);
 
+/**
+ * Official DANE DIVIPOLA municipality codes (1,122 municipalities across Colombia).
+ */
+export const COLOMBIA_MUNICIPALITY_CODES: ReadonlySet<string> = new Set(
+  COLOMBIA_MUNICIPALITY_CODE_LIST,
+);
+
 const DEPARTMENT_PATTERN = /^[0-9]{2}$/;
 const MUNICIPALITY_PATTERN = /^[0-9]{5}$/;
 
@@ -45,11 +54,7 @@ export function isValidDepartmentCode(code: string): boolean {
 }
 
 export function isValidMunicipalityCode(code: string): boolean {
-  return (
-    MUNICIPALITY_PATTERN.test(code) &&
-    COLOMBIA_DEPARTMENT_CODES.has(code.slice(0, 2)) &&
-    !code.endsWith('000')
-  );
+  return MUNICIPALITY_PATTERN.test(code) && COLOMBIA_MUNICIPALITY_CODES.has(code);
 }
 
 export function isValidDivipolaPair(departmentCode: string, municipalityCode: string): boolean {

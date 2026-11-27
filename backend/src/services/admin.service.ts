@@ -2,7 +2,7 @@ import { ConflictError, NotFoundError } from '../errors/AppError.js';
 import { CategoryModel, toCategoryDto, type CategoryDto } from '../models/category.model.js';
 import { RequestModel } from '../models/request.model.js';
 import { ServiceModel, toServiceDto, type ServiceDto } from '../models/service.model.js';
-import { withMongoLock } from '../models/systemLock.model.js';
+import { withMongoLock, type MongoLockOptions } from '../models/systemLock.model.js';
 import { toUserDto, UserModel, type UserDto } from '../models/user.model.js';
 import { projectRequestForActor, type RequestDto } from '../modules/requests/stateMachine.js';
 import { revokeAllUserSessions } from './auth.service.js';
@@ -109,58 +109,139 @@ export async function listUsersAdmin(query: PaginationQuery): Promise<UserDto[]>
   return docs.map(toUserDto);
 }
 
+export interface SetUserActiveOptions {
+  lockOptions?: MongoLockOptions;
+  beforeWriteHook?: () => Promise<void>;
+  afterOwnershipCheckHook?: () => Promise<void>;
+}
+
 /**
  * Activates or deactivates a user while atomically protecting the last active ADMIN account
- * via a MongoDB CAS lock and revoking all active sessions upon deactivation (RF-021, RN-015, SEC-07).
+ * via a MongoDB CAS lock + monotonic fencing token and revoking sessions on deactivation (RF-021, RN-015, SEC-07).
  */
-export async function setUserActiveAdmin(userId: string, active: boolean): Promise<UserDto> {
+export async function setUserActiveAdmin(
+  userId: string,
+  active: boolean,
+  options?: SetUserActiveOptions,
+): Promise<UserDto> {
   const targetPre = await UserModel.findById(userId).select('_id role').lean();
   if (!targetPre) {
     throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
   }
 
-  const executeToggle = async (): Promise<UserDto> => {
-    const target = await UserModel.findById(userId).lean();
-    if (!target) {
-      throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
-    }
-
-    if (!active && target.role === 'ADMIN' && target.active) {
-      const otherActiveAdmins = await UserModel.countDocuments({
-        role: 'ADMIN',
-        active: true,
-        _id: { $ne: target._id },
-      });
-      if (otherActiveAdmins === 0) {
-        throw new ConflictError(
-          'No se puede desactivar el último administrador activo',
-          'LAST_ADMIN_PROTECTED',
-        );
-      }
-    }
-
-    const updated = await UserModel.findOneAndUpdate(
-      { _id: userId, role: target.role },
+  if (targetPre.role !== 'ADMIN') {
+    const updatedNonAdmin = await UserModel.findOneAndUpdate(
+      { _id: userId, role: { $ne: 'ADMIN' } },
       { $set: { active } },
       { returnDocument: 'after' },
     ).lean();
-
-    if (!updated) {
+    if (!updatedNonAdmin) {
       throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
     }
-
     if (!active) {
       await revokeAllUserSessions(userId);
     }
-
-    return toUserDto(updated);
-  };
-
-  if (targetPre.role === 'ADMIN') {
-    return withMongoLock('admin_active_invariant', executeToggle);
+    return toUserDto(updatedNonAdmin);
   }
 
-  return executeToggle();
+  return withMongoLock(
+    'admin_active_invariant',
+    async (lockCtx) => {
+      if (!active) {
+        await UserModel.updateMany(
+          {
+            role: 'ADMIN',
+            active: true,
+            $or: [
+              { adminFenceToken: { $lt: lockCtx.fencingToken } },
+              { adminFenceToken: { $exists: false } },
+            ],
+          },
+          { $set: { adminFenceToken: lockCtx.fencingToken } },
+        );
+
+        const target = await UserModel.findById(userId).lean();
+        if (!target) {
+          throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+        }
+
+        if (target.role === 'ADMIN' && target.active) {
+          const otherActiveAdmins = await UserModel.countDocuments({
+            role: 'ADMIN',
+            active: true,
+            _id: { $ne: target._id },
+          });
+          if (otherActiveAdmins === 0) {
+            throw new ConflictError(
+              'No se puede desactivar el último administrador activo',
+              'LAST_ADMIN_PROTECTED',
+            );
+          }
+        }
+
+        if (options?.beforeWriteHook) {
+          await options.beforeWriteHook();
+        }
+        await lockCtx.assertOwnership();
+        if (options?.afterOwnershipCheckHook) {
+          await options.afterOwnershipCheckHook();
+        }
+
+        const filter = target.active
+          ? {
+              _id: userId,
+              role: target.role,
+              active: true,
+              adminFenceToken: lockCtx.fencingToken,
+            }
+          : {
+              _id: userId,
+              role: target.role,
+            };
+
+        const updated = await UserModel.findOneAndUpdate(
+          filter,
+          { $set: { active: false } },
+          { returnDocument: 'after' },
+        ).lean();
+
+        if (!updated) {
+          const exists = await UserModel.exists({ _id: userId });
+          if (exists) {
+            throw new ConflictError(
+              'La operación administrativa perdió vigencia por concurrencia; intente nuevamente',
+              'ADMIN_LOCK_EXPIRED',
+            );
+          }
+          throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+        }
+
+        await revokeAllUserSessions(userId);
+        return toUserDto(updated);
+      }
+
+      if (options?.beforeWriteHook) {
+        await options.beforeWriteHook();
+      }
+      await lockCtx.assertOwnership();
+      if (options?.afterOwnershipCheckHook) {
+        await options.afterOwnershipCheckHook();
+      }
+
+      const updated = await UserModel.findOneAndUpdate(
+        { _id: userId, role: 'ADMIN' },
+        { $set: { active: true, adminFenceToken: lockCtx.fencingToken } },
+        { returnDocument: 'after' },
+      ).lean();
+
+      if (!updated) {
+        throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+      }
+
+      return toUserDto(updated);
+    },
+    options?.lockOptions,
+  );
 }
 
 export async function getAdminMetrics(): Promise<AdminMetricsDto> {

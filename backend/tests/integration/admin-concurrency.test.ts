@@ -5,7 +5,11 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import yaml from 'yaml';
 import { createApp } from '../../src/app.js';
+import { ConflictError } from '../../src/errors/AppError.js';
+import { RequestModel } from '../../src/models/request.model.js';
+import { SessionModel } from '../../src/models/session.model.js';
 import { UserModel } from '../../src/models/user.model.js';
+import { setUserActiveAdmin } from '../../src/services/admin.service.js';
 import { hashPassword } from '../../src/services/auth.service.js';
 import {
   clearIsolatedTestDb,
@@ -155,6 +159,131 @@ describe.runIf(mongoUri !== null)(
       expect(docsRes.status).toBe(404);
       const jsonRes = await request(prodApp).get('/api/v1/openapi.json');
       expect(jsonRes.status).toBe(404);
+    });
+
+    it('SEC-07 (lease expired before ownership check): rejects stale operation and keeps 1 ADMIN + active session after reconnect', async () => {
+      const app = createApp({ env });
+      const adminA = await createAdminWithCookie(app, 'lease.a@example.com');
+      const adminB = await createAdminWithCookie(app, 'lease.b@example.com');
+
+      const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+      const staleAttempt = setUserActiveAdmin(adminA.id, false, {
+        lockOptions: { ttlMs: 80, acquireTimeoutMs: 2000 },
+        beforeWriteHook: async () => {
+          await delay(160);
+        },
+      });
+
+      await delay(95);
+      const winningAttempt = setUserActiveAdmin(adminB.id, false, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+
+      const [staleResult, winningResult] = await Promise.allSettled([staleAttempt, winningAttempt]);
+      expect(staleResult.status).toBe('rejected');
+      if (staleResult.status === 'rejected') {
+        expect(staleResult.reason).toBeInstanceOf(ConflictError);
+        expect((staleResult.reason as ConflictError).code).toBe('ADMIN_LOCK_EXPIRED');
+      }
+      expect(winningResult.status).toBe('fulfilled');
+
+      await disconnectIsolatedTestDb();
+      await connectIsolatedTestDb(mongoUri!);
+
+      const activeAdmins = await UserModel.find({ role: 'ADMIN', active: true }).lean();
+      expect(activeAdmins).toHaveLength(1);
+      expect(activeAdmins[0]?._id.toString()).toBe(adminA.id);
+      expect(await SessionModel.countDocuments({ userId: adminA.id })).toBe(1);
+      expect(await SessionModel.countDocuments({ userId: adminB.id })).toBe(0);
+
+      await request(app).get('/api/v1/me').set('Cookie', adminA.cookie).expect(200);
+      await request(app).get('/api/v1/me').set('Cookie', adminB.cookie).expect(401);
+    });
+
+    it('SEC-07 (fencing token after ownership check): prevents MongoDB write if another operation acquires newer fencingToken', async () => {
+      const app = createApp({ env });
+      const adminA = await createAdminWithCookie(app, 'fence.a@example.com');
+      const adminB = await createAdminWithCookie(app, 'fence.b@example.com');
+
+      const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+      const staleAttempt = setUserActiveAdmin(adminA.id, false, {
+        lockOptions: { ttlMs: 80, acquireTimeoutMs: 2000 },
+        afterOwnershipCheckHook: async () => {
+          await delay(160);
+        },
+      });
+
+      await delay(95);
+      const winningAttempt = setUserActiveAdmin(adminB.id, false, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+
+      const [staleResult, winningResult] = await Promise.allSettled([staleAttempt, winningAttempt]);
+      expect(staleResult.status).toBe('rejected');
+      if (staleResult.status === 'rejected') {
+        expect(staleResult.reason).toBeInstanceOf(ConflictError);
+        expect((staleResult.reason as ConflictError).code).toBe('ADMIN_LOCK_EXPIRED');
+      }
+      expect(winningResult.status).toBe('fulfilled');
+
+      await disconnectIsolatedTestDb();
+      await connectIsolatedTestDb(mongoUri!);
+
+      const activeAdmins = await UserModel.find({ role: 'ADMIN', active: true }).lean();
+      expect(activeAdmins).toHaveLength(1);
+      expect(activeAdmins[0]?._id.toString()).toBe(adminA.id);
+      await request(app).get('/api/v1/me').set('Cookie', adminA.cookie).expect(200);
+      await request(app).get('/api/v1/me').set('Cookie', adminB.cookie).expect(401);
+    });
+
+    it('operates in manual fallback mode when GEMINI_ENABLED=false or without GEMINI_API_KEY', async () => {
+      for (const overrides of [
+        {
+          GEMINI_ENABLED: 'false',
+          GEMINI_API_KEY: 'synthetic-ignored-key',
+          GEMINI_MODEL: 'gemini-3.1-flash-lite',
+        },
+        {
+          GEMINI_API_KEY: '',
+          GEMINI_MODEL: '',
+        },
+      ]) {
+        await clearIsolatedTestDb();
+        const manualApp = createApp({ env: createTestEnv(mongoUri!, overrides) });
+        const password = 'ClientPassword2026!';
+        const reg = await request(manualApp)
+          .post('/api/v1/auth/register')
+          .send({
+            name: 'Cliente Manual',
+            email: 'manual@example.com',
+            password,
+            role: 'CLIENT',
+            consent: true,
+          })
+          .expect(201);
+        expect(reg.body.role).toBe('CLIENT');
+
+        const login = await request(manualApp)
+          .post('/api/v1/auth/login')
+          .send({ email: 'manual@example.com', password })
+          .expect(200);
+        const cookie = login.headers['set-cookie']![0]!;
+
+        const rec = await request(manualApp)
+          .post('/api/v1/recommendations')
+          .set('Cookie', cookie)
+          .send({ description: 'Necesito revisar un cortocircuito en la cocina' })
+          .expect(200);
+
+        expect(rec.body).toEqual({
+          categoryId: null,
+          needsClarification: true,
+          explanation: expect.any(String),
+        });
+        expect(await RequestModel.countDocuments()).toBe(0);
+      }
     });
   },
 );
