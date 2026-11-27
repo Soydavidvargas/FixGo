@@ -45,7 +45,11 @@ export function isValidDepartmentCode(code: string): boolean {
 }
 
 export function isValidMunicipalityCode(code: string): boolean {
-  return MUNICIPALITY_PATTERN.test(code) && COLOMBIA_DEPARTMENT_CODES.has(code.slice(0, 2));
+  return (
+    MUNICIPALITY_PATTERN.test(code) &&
+    COLOMBIA_DEPARTMENT_CODES.has(code.slice(0, 2)) &&
+    !code.endsWith('000')
+  );
 }
 
 export function isValidDivipolaPair(departmentCode: string, municipalityCode: string): boolean {

@@ -2,6 +2,7 @@ import { ConflictError, NotFoundError } from '../errors/AppError.js';
 import { CategoryModel, toCategoryDto, type CategoryDto } from '../models/category.model.js';
 import { RequestModel } from '../models/request.model.js';
 import { ServiceModel, toServiceDto, type ServiceDto } from '../models/service.model.js';
+import { withMongoLock } from '../models/systemLock.model.js';
 import { toUserDto, UserModel, type UserDto } from '../models/user.model.js';
 import { projectRequestForActor, type RequestDto } from '../modules/requests/stateMachine.js';
 import { revokeAllUserSessions } from './auth.service.js';
@@ -109,44 +110,57 @@ export async function listUsersAdmin(query: PaginationQuery): Promise<UserDto[]>
 }
 
 /**
- * Activates or deactivates a user while protecting the last active ADMIN account
- * and revoking all active sessions upon deactivation (RF-021, RN-015, TRD 03).
+ * Activates or deactivates a user while atomically protecting the last active ADMIN account
+ * via a MongoDB CAS lock and revoking all active sessions upon deactivation (RF-021, RN-015, SEC-07).
  */
 export async function setUserActiveAdmin(userId: string, active: boolean): Promise<UserDto> {
-  const target = await UserModel.findById(userId).lean();
-  if (!target) {
+  const targetPre = await UserModel.findById(userId).select('_id role').lean();
+  if (!targetPre) {
     throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
   }
 
-  if (!active && target.role === 'ADMIN' && target.active) {
-    const otherActiveAdmins = await UserModel.countDocuments({
-      role: 'ADMIN',
-      active: true,
-      _id: { $ne: target._id },
-    });
-    if (otherActiveAdmins === 0) {
-      throw new ConflictError(
-        'No se puede desactivar el último administrador activo',
-        'LAST_ADMIN_PROTECTED',
-      );
+  const executeToggle = async (): Promise<UserDto> => {
+    const target = await UserModel.findById(userId).lean();
+    if (!target) {
+      throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
     }
+
+    if (!active && target.role === 'ADMIN' && target.active) {
+      const otherActiveAdmins = await UserModel.countDocuments({
+        role: 'ADMIN',
+        active: true,
+        _id: { $ne: target._id },
+      });
+      if (otherActiveAdmins === 0) {
+        throw new ConflictError(
+          'No se puede desactivar el último administrador activo',
+          'LAST_ADMIN_PROTECTED',
+        );
+      }
+    }
+
+    const updated = await UserModel.findOneAndUpdate(
+      { _id: userId, role: target.role },
+      { $set: { active } },
+      { returnDocument: 'after' },
+    ).lean();
+
+    if (!updated) {
+      throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+    }
+
+    if (!active) {
+      await revokeAllUserSessions(userId);
+    }
+
+    return toUserDto(updated);
+  };
+
+  if (targetPre.role === 'ADMIN') {
+    return withMongoLock('admin_active_invariant', executeToggle);
   }
 
-  const updated = await UserModel.findByIdAndUpdate(
-    userId,
-    { $set: { active } },
-    { returnDocument: 'after' },
-  ).lean();
-
-  if (!updated) {
-    throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
-  }
-
-  if (!active) {
-    await revokeAllUserSessions(userId);
-  }
-
-  return toUserDto(updated);
+  return executeToggle();
 }
 
 export async function getAdminMetrics(): Promise<AdminMetricsDto> {

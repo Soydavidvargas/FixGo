@@ -19,6 +19,7 @@ describe('DIVIPOLA geographic validation', () => {
   it('validates municipality code format and department prefix consistency', () => {
     expect(isValidMunicipalityCode('11001')).toBe(true);
     expect(isValidMunicipalityCode('05001')).toBe(true);
+    expect(isValidMunicipalityCode('11000')).toBe(false);
     expect(isValidMunicipalityCode('1100')).toBe(false);
 
     expect(isValidDivipolaPair('11', '11001')).toBe(true);

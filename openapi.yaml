@@ -2,16 +2,16 @@ openapi: 3.0.3
 info:
   title: FixGo API
   version: 1.0.0
-  description: 'Contrato propuesto Sprint 1. Autorización y propiedad obligatorias
-    en servidor. Listas paginadas: page=1, limit=20, máximo 100.'
+  description: 'Contrato propuesto Sprint 1. AutorizaciÃ³n y propiedad obligatorias
+    en servidor. Listas paginadas: page=1, limit=20, mÃ¡ximo 100.'
 servers:
 - url: /api/v1
 paths:
   /health:
     get:
       operationId: get_health
-      summary: Disponibilidad de API y conexión a MongoDB
-      description: 'Acceso: PUBLIC. Disponibilidad de API y conexión a MongoDB'
+      summary: Disponibilidad de API y conexiÃ³n a MongoDB
+      description: 'Acceso: PUBLIC. Disponibilidad de API y conexiÃ³n a MongoDB'
       x-roles:
       - PUBLIC
       x-requirements:
@@ -19,7 +19,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -78,7 +78,7 @@ paths:
       security: []
       responses:
         '201':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -108,6 +108,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -134,8 +140,8 @@ paths:
   /auth/login:
     post:
       operationId: post_auth_login
-      summary: Emite sesión
-      description: 'Acceso: PUBLIC. Emite sesión'
+      summary: Emite sesiÃ³n
+      description: 'Acceso: PUBLIC. Emite sesiÃ³n'
       x-roles:
       - PUBLIC
       x-requirements:
@@ -143,7 +149,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -152,7 +158,7 @@ paths:
             Set-Cookie:
               schema:
                 type: string
-              description: JWT en cookie HttpOnly; Secure en producción; SameSite=Lax
+              description: JWT en cookie HttpOnly; Secure en producciÃ³n; SameSite=Lax
         '400':
           description: Error controlado
           content:
@@ -183,6 +189,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '429':
           description: Error controlado
           content:
@@ -204,8 +216,8 @@ paths:
   /auth/logout:
     post:
       operationId: post_auth_logout
-      summary: Revoca sesión y elimina cookie
-      description: 'Acceso: CLIENT/TECHNICIAN/ADMIN. Revoca sesión y elimina cookie'
+      summary: Revoca sesiÃ³n y elimina cookie
+      description: 'Acceso: CLIENT/TECHNICIAN/ADMIN. Revoca sesiÃ³n y elimina cookie'
       x-roles:
       - CLIENT
       - TECHNICIAN
@@ -216,7 +228,7 @@ paths:
       - sessionCookie: []
       responses:
         '204':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
         '400':
           description: Error controlado
           content:
@@ -274,7 +286,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -335,7 +347,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -365,6 +377,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -401,7 +419,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -460,7 +478,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -490,6 +508,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -525,7 +549,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -586,7 +610,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -652,7 +676,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -733,7 +757,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -799,7 +823,7 @@ paths:
       security: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -862,8 +886,8 @@ paths:
   /recommendations:
     post:
       operationId: post_recommendations
-      summary: 'Fallo de IA: categoryId null y selección manual'
-      description: 'Acceso: CLIENT. Fallo de IA: categoryId null y selección manual'
+      summary: 'Fallo de IA: categoryId null y selecciÃ³n manual'
+      description: 'Acceso: CLIENT. Fallo de IA: categoryId null y selecciÃ³n manual'
       x-roles:
       - CLIENT
       x-requirements:
@@ -874,7 +898,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -904,6 +928,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -940,7 +970,7 @@ paths:
       - sessionCookie: []
       responses:
         '201':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -970,6 +1000,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1006,7 +1042,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1069,9 +1105,9 @@ paths:
   /requests/{id}:
     get:
       operationId: get_requests_id
-      summary: Control de propiedad y proyección de dirección
-      description: 'Acceso: CLIENT/TECHNICIAN/ADMIN. Control de propiedad y proyección
-        de dirección'
+      summary: Control de propiedad y proyecciÃ³n de direcciÃ³n
+      description: 'Acceso: CLIENT/TECHNICIAN/ADMIN. Control de propiedad y proyecciÃ³n
+        de direcciÃ³n'
       x-roles:
       - CLIENT
       - TECHNICIAN
@@ -1083,7 +1119,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1138,8 +1174,8 @@ paths:
   /requests/{id}/status:
     patch:
       operationId: patch_requests_id_status
-      summary: Transición atómica y autorizada
-      description: 'Acceso: CLIENT/TECHNICIAN. Transición atómica y autorizada'
+      summary: TransiciÃ³n atÃ³mica y autorizada
+      description: 'Acceso: CLIENT/TECHNICIAN. TransiciÃ³n atÃ³mica y autorizada'
       x-roles:
       - CLIENT
       - TECHNICIAN
@@ -1151,7 +1187,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1181,6 +1217,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1222,7 +1264,7 @@ paths:
       - sessionCookie: []
       responses:
         '201':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1252,6 +1294,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1293,7 +1341,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1354,7 +1402,7 @@ paths:
       - sessionCookie: []
       responses:
         '201':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1384,6 +1432,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1420,7 +1474,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1450,6 +1504,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1491,7 +1551,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1552,7 +1612,7 @@ paths:
       - sessionCookie: []
       responses:
         '201':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1582,6 +1642,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1618,7 +1684,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1648,6 +1714,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1689,7 +1761,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1758,7 +1830,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1788,6 +1860,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
+          description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
           description: Error controlado
           content:
             application/json:
@@ -1829,7 +1907,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:
@@ -1890,7 +1968,7 @@ paths:
       - sessionCookie: []
       responses:
         '200':
-          description: Operación exitosa
+          description: OperaciÃ³n exitosa
           content:
             application/json:
               schema:

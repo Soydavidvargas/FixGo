@@ -33,6 +33,7 @@ export const envSchema = z
       .max(15000, 'AI_TIMEOUT_MS no puede exceder 15000 ms (RNF-008)')
       .default(15000),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
+    ENABLE_SWAGGER: z.enum(['true', 'false']).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && data.JWT_SECRET === PLACEHOLDER_JWT_SECRET) {
@@ -44,8 +45,9 @@ export const envSchema = z
     }
   });
 
-export type AppEnv = Omit<z.infer<typeof envSchema>, 'LOG_LEVEL'> & {
+export type AppEnv = Omit<z.infer<typeof envSchema>, 'LOG_LEVEL' | 'ENABLE_SWAGGER'> & {
   LOG_LEVEL: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
+  ENABLE_SWAGGER: boolean;
 };
 
 /**
@@ -61,9 +63,15 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
   }
 
   const defaultLogLevel = parsed.data.NODE_ENV === 'test' ? 'silent' : 'info';
+  const enableSwagger =
+    parsed.data.ENABLE_SWAGGER !== undefined
+      ? parsed.data.ENABLE_SWAGGER === 'true'
+      : parsed.data.NODE_ENV !== 'production';
+
   return {
     ...parsed.data,
     LOG_LEVEL: parsed.data.LOG_LEVEL ?? defaultLogLevel,
+    ENABLE_SWAGGER: enableSwagger,
   };
 }
 

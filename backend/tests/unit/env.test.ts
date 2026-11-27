@@ -64,5 +64,21 @@ describe('parseEnv', () => {
     });
 
     expect(env.MONGODB_URI).toBe('mongodb+srv://cluster0.example.mongodb.net/fixgo');
+    expect(env.ENABLE_SWAGGER).toBe(true);
+  });
+
+  it('disables ENABLE_SWAGGER by default in production unless explicitly enabled (SEC-05)', () => {
+    const prodDefault = parseEnv({
+      ...VALID_BASE_ENV,
+      NODE_ENV: 'production',
+    });
+    expect(prodDefault.ENABLE_SWAGGER).toBe(false);
+
+    const prodEnabled = parseEnv({
+      ...VALID_BASE_ENV,
+      NODE_ENV: 'production',
+      ENABLE_SWAGGER: 'true',
+    });
+    expect(prodEnabled.ENABLE_SWAGGER).toBe(true);
   });
 });

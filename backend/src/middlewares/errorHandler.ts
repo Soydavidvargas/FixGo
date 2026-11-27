@@ -5,11 +5,12 @@ import { AppError, NotFoundError } from '../errors/AppError.js';
 
 interface BodyParserError extends Error {
   status?: number;
+  statusCode?: number;
   type?: string;
 }
 
 function isBodyParserError(err: unknown): err is BodyParserError {
-  return err instanceof Error && ('type' in err || 'status' in err);
+  return err instanceof Error && ('type' in err || 'status' in err || 'statusCode' in err);
 }
 
 /**
@@ -56,7 +57,7 @@ export function createErrorHandler(logger: Logger) {
     }
 
     if (isBodyParserError(err)) {
-      if (err.type === 'entity.too.large' || err.status === 413) {
+      if (err.type === 'entity.too.large' || err.status === 413 || err.statusCode === 413) {
         logger.warn({ requestId, code: 'PAYLOAD_TOO_LARGE' }, 'Cuerpo JSON excede el límite');
         res.status(413).json({
           code: 'PAYLOAD_TOO_LARGE',
