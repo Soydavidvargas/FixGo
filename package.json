@@ -20,6 +20,8 @@
     "test": "npm run test --workspace=@fixgo/backend",
     "test:unit": "npm run test:unit --workspace=@fixgo/backend",
     "test:integration": "npm run test:integration --workspace=@fixgo/backend",
-    "test:coverage": "npm run test:coverage --workspace=@fixgo/backend"
+    "test:coverage": "npm run test:coverage --workspace=@fixgo/backend",
+    "seed": "npm run seed --workspace=@fixgo/backend",
+    "create-admin": "npm run create-admin --workspace=@fixgo/backend"
   }
 }
