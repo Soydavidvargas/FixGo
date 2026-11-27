@@ -1,0 +1,6 @@
+node_modules/
+dist/
+coverage/
+.agents/
+*.pdf
+package-lock.json
