@@ -1,6 +1,6 @@
 # Matriz de trazabilidad del Sprint 2
 
-CODEX-02 y continuidad temporal Antigravity · SRS v1.0, pp. 3–8 y 10 · Matriz de aceptación del Sprint 2 (54 requisitos: 45 implementados y verificados, 5 parciales, 3 pendientes, 1 bloqueado). [Informe final](SPRINT2_FINAL_REPORT.md) · [Handoff candidato final](../ai/handoffs/ANTIGRAVITY-SPRINT2-CANDIDATO-FINAL.md).
+CODEX-02 y auditoría final Antigravity (sobre `sprint2/backend@8a79716`) · SRS v1.0, pp. 3–8 y 10 · Matriz de aceptación del Sprint 2 (54 requisitos: 45 implementados y verificados, 5 parciales, 3 pendientes, 1 bloqueado). [Informe final](SPRINT2_FINAL_REPORT.md) · [Aceptación final](SPRINT2_FINAL_ACCEPTANCE.md) · [Handoff candidato final](../ai/handoffs/ANTIGRAVITY-SPRINT2-CANDIDATO-FINAL.md).
 
 ## Requisitos funcionales
 
@@ -16,7 +16,7 @@ CODEX-02 y continuidad temporal Antigravity · SRS v1.0, pp. 3–8 y 10 · Matri
 | RF-008 / HU-06 | PB-08 · GET /technicians | TECH-01 filtra por especialidad, departamento y municipio | TECH-02 parámetros inválidos, localidad incompatible y resultados ajenos al filtro | IMPLEMENTADO Y VERIFICADO | Padrón oficial DANE DIVIPOLA (1.122 municipios, 33 departamentos) en `divipola.data.ts`; rechaza códigos inexistentes (`11999`, `05000`) e incompatibles en unidad, integración y aceptación. |
 | RF-009 / HU-06 | PB-08 · GET /technicians/{id} | TECH-03 devuelve perfil público elegible | TECH-04 ID inexistente y ausencia de campos privados | IMPLEMENTADO Y VERIFICADO | Perfil público y ausencia de credenciales de cuenta verificados. |
 | RF-010 / HU-07 | PB-10 · POST /recommendations | AI-01 acepta descripción válida | AI-02 rechaza vacío y entradas fuera de rango | IMPLEMENTADO Y VERIFICADO | Descripción válida, límites y esquema estricto verificados en HTTP. |
-| RF-011 / HU-07 | PB-10 · POST /recommendations | AI-01 recomienda categoría activa | AI-03–AI-11 y AI-14 cubren incertidumbre, fallos, catálogo y salida insegura | PARCIAL | Endpoint, adaptador Gemini conservado con dobles y operación sin clave (`GEMINI_ENABLED=false`) verificados. Piloto real pendiente de clave nueva y autorización del propietario. |
+| RF-011 / HU-07 | PB-10 · POST /recommendations | AI-01 recomienda categoría activa | AI-03–AI-11 y AI-14 cubren incertidumbre, fallos, catálogo y salida insegura | PARCIAL | Endpoint, adaptador conservado con dobles y operación sin clave ni tráfico externo (`GEMINI_ENABLED=false`, sonda `externalCalls=0`) verificados. Integración real de Gemini NO verificada; piloto pendiente de clave nueva y autorización del propietario. |
 | RF-012 / HU-07 | PB-10 / PB-14 · GET /categories y POST /requests | AI-12 elegir manualmente y crear solicitud explícitamente | AI-08, AI-12 fallback y rechazo de servicio inválido | PARCIAL | Fallback y catálogo manual backend verificados. Selección y confirmación visual corresponden a Sprint 3. |
 | RF-013 / HU-08 | PB-09 · POST /requests | REQ-01 persiste PENDING y asignación | REQ-02 rechaza IDs y referencias incompatibles o inactivas | IMPLEMENTADO Y VERIFICADO | Solicitud persistida PENDING con referencias y validación de especialidad. |
 | RF-014 / HU-09 | PB-09 · GET /requests y GET /requests/{id} | REQ-03 dueño y asignado ven sus solicitudes | REQ-04 tercero queda excluido de lista y detalle | IMPLEMENTADO Y VERIFICADO | Listas y detalles propios o asignados. Acceso de tercero denegado. |
