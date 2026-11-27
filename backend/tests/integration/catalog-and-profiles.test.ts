@@ -178,6 +178,22 @@ describe.runIf(mongoUri !== null)('PB-08 Perfiles, catálogo y búsqueda de téc
     expect(validUpdate.status).toBe(200);
     expect(validUpdate.body.id).toBe(techReg.body.id);
 
+    const ownTechRes = await request(app).get('/api/v1/technicians/me').set('Cookie', techCookie);
+    expect(ownTechRes.status).toBe(200);
+    expect(ownTechRes.body.experienceYears).toBe(5);
+
+    const filteredServices = await request(app).get(
+      `/api/v1/services?categoryId=${catPlomeria._id.toString()}`,
+    );
+    expect(filteredServices.status).toBe(200);
+    expect(filteredServices.body).toHaveLength(1);
+
+    const inactiveCatServices = await request(app).get(
+      `/api/v1/services?categoryId=${catInactiva._id.toString()}`,
+    );
+    expect(inactiveCatServices.status).toBe(200);
+    expect(inactiveCatServices.body).toHaveLength(0);
+
     // Public search filters
     const foundRes = await request(app).get(
       `/api/v1/technicians?categoryId=${catPlomeria._id.toString()}&departmentCode=11&municipalityCode=11001`,

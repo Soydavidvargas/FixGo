@@ -315,6 +315,35 @@ describe.runIf(mongoUri !== null)(
         });
       expect(catCreate.status).toBe(201);
 
+      const dupCat = await request(app)
+        .post('/api/v1/admin/categories')
+        .set('Cookie', ctx.adminCookie)
+        .send({
+          name: 'Cerrajería 2',
+          slug: 'cerrajeria',
+          description: 'Duplicado',
+          active: true,
+        });
+      expect(dupCat.status).toBe(409);
+
+      const listAdminCats = await request(app)
+        .get('/api/v1/admin/categories')
+        .set('Cookie', ctx.adminCookie);
+      expect(listAdminCats.status).toBe(200);
+      expect(listAdminCats.body).toHaveLength(3);
+
+      const catUpdate = await request(app)
+        .put(`/api/v1/admin/categories/${catCreate.body.id}`)
+        .set('Cookie', ctx.adminCookie)
+        .send({
+          name: 'Cerrajería Residencial',
+          slug: 'cerrajeria',
+          description: 'Actualizada',
+          active: true,
+        });
+      expect(catUpdate.status).toBe(200);
+      expect(catUpdate.body.name).toBe('Cerrajería Residencial');
+
       const srvCreate = await request(app)
         .post('/api/v1/admin/services')
         .set('Cookie', ctx.adminCookie)
@@ -325,6 +354,33 @@ describe.runIf(mongoUri !== null)(
           active: true,
         });
       expect(srvCreate.status).toBe(201);
+
+      const listAdminSrvs = await request(app)
+        .get('/api/v1/admin/services')
+        .set('Cookie', ctx.adminCookie);
+      expect(listAdminSrvs.status).toBe(200);
+      expect(listAdminSrvs.body).toHaveLength(3);
+
+      const srvUpdate = await request(app)
+        .put(`/api/v1/admin/services/${srvCreate.body.id}`)
+        .set('Cookie', ctx.adminCookie)
+        .send({
+          categoryId: catCreate.body.id,
+          name: 'Cambio de cerradura multipunto',
+          description: 'Actualizado',
+          active: false,
+        });
+      expect(srvUpdate.status).toBe(200);
+      expect(srvUpdate.body.active).toBe(false);
+
+      const listUsers = await request(app)
+        .get('/api/v1/admin/users?page=1&limit=10')
+        .set('Cookie', ctx.adminCookie);
+      expect(listUsers.status).toBe(200);
+      expect(listUsers.body).toHaveLength(4);
+      expect(
+        listUsers.body.every((u: Record<string, unknown>) => u['passwordHash'] === undefined),
+      ).toBe(true);
 
       // Protect last active ADMIN (TRD 03)
       const deactivateSelf = await request(app)
@@ -358,10 +414,75 @@ describe.runIf(mongoUri !== null)(
       });
 
       const adminRequests = await request(app)
-        .get('/api/v1/admin/requests')
+        .get(`/api/v1/admin/requests?status=PENDING&categoryId=${ctx.categoryId}`)
         .set('Cookie', ctx.adminCookie);
       expect(adminRequests.status).toBe(200);
       expect(Array.isArray(adminRequests.body)).toBe(true);
+
+      const missingTechReviews = await request(app).get(
+        '/api/v1/technicians/507f1f77bcf86cd799439099/reviews',
+      );
+      expect(missingTechReviews.status).toBe(404);
+    });
+
+    it('exposes RecommendationsMountDeps to mount Codex router with auth, CLIENT role, rate limit, and active catalog', async () => {
+      const { Router } = await import('express');
+      const app = createApp({
+        env,
+        aiRateLimitMax: 2,
+        recommendationsRouterFactory: ({
+          requireAuth,
+          requireClientRole,
+          aiRateLimiter,
+          getActiveCategories,
+        }) => {
+          const router = Router();
+          router.post(
+            '/recommendations',
+            requireAuth,
+            requireClientRole,
+            aiRateLimiter,
+            async (_req, res) => {
+              const cats = await getActiveCategories();
+              res.status(200).json({
+                categoryId: cats[0]?.id ?? null,
+                explanation: 'Integración validada desde recomendacionesRouterFactory',
+                needsClarification: cats.length === 0,
+              });
+            },
+          );
+          return router;
+        },
+      });
+      const ctx = await setupActorsAndCatalog(app);
+
+      const unauth = await request(app)
+        .post('/api/v1/recommendations')
+        .send({ description: 'Tengo una fuga de agua' });
+      expect(unauth.status).toBe(401);
+
+      const techForbidden = await request(app)
+        .post('/api/v1/recommendations')
+        .set('Cookie', ctx.techCookie)
+        .send({ description: 'Tengo una fuga de agua' });
+      expect(techForbidden.status).toBe(403);
+
+      const clientOk = await request(app)
+        .post('/api/v1/recommendations')
+        .set('Cookie', ctx.clientCookie)
+        .send({ description: 'Tengo una fuga de agua' });
+      expect(clientOk.status).toBe(200);
+      expect(clientOk.body.categoryId).toBeTruthy();
+
+      await request(app)
+        .post('/api/v1/recommendations')
+        .set('Cookie', ctx.clientCookie)
+        .send({ description: 'Otra fuga' });
+      const rateLimited = await request(app)
+        .post('/api/v1/recommendations')
+        .set('Cookie', ctx.clientCookie)
+        .send({ description: 'Tercer intento rápido' });
+      expect(rateLimited.status).toBe(429);
     });
   },
 );
