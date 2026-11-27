@@ -1,5 +1,20 @@
 # Auditoría de seguridad del Sprint 2
 
+## Seguimiento de aceptación
+
+- **SEC-07 · Media · Abierto en develop 7e7ebe0.** El rechazo secuencial de la desactivación del último ADMIN preserva cuenta y sesión. La aceptación concurrente exige verificar que persistan un ADMIN y su sesión después de reconectar MongoDB. La regresión pasó en condiciones ordinarias sobre 871eb82. La revisión detectó que el lease puede vencer durante la mutación sin impedir la escritura.
+- **OAS-15 · Abierto en develop 7e7ebe0.** El límite HTTP se comprobó en una escritura real con 32.768 y 32.769 bytes UTF-8. El 413 de ejecución sigue ausente del contrato inicial. Está declarado y verificado en 871eb82. La copia del contrato en ese commit presenta texto dañado en 45 líneas.
+- **SEC-08 · Alta operativa · Abierto.** La revocación de la clave anterior y su reemplazo siguen sin confirmación. La revisión local encontró cero firmas conocidas en el índice e historial. El piloto real queda pendiente por indicación del usuario.
+- **SEC-04 · Control verificado.** Las nuevas comprobaciones locales confirmaron los atributos de cookie Secure, HttpOnly y SameSite=Lax al ejecutar la configuración de producción. El TLS desplegado queda como requisito de operación.
+
+- **SEC-05 · Baja.** En 871eb82, OpenAPI JSON y Swagger se deshabilitan por defecto en producción. Control comprobado en el candidato, pendiente de integración.
+- **SEC-09 · Aclarado.** El listado público de reseñas excluye requestId y clientId. Verificado por HTTP al revisar el candidato. La proyección de la base ya empleaba toReviewDto con la opción pública.
+
+[Auditoría de aceptación](SPRINT2_ACCEPTANCE_REVIEW.md) · [Hallazgos de la integración anterior](SPRINT2_FINAL_REPORT.md).
+
+
+## Evidencia histórica de preflight
+
 CODEX-02 · 27 de noviembre de 2026 · Revisión parcial de código y diseño
 
 Se revisaron el contrato, configuración de entorno y MongoDB, montaje Express, logs, errores, Origin, salud y el contrato local de recomendaciones de la copia descrita en el [informe de pruebas](SPRINT2_TEST_REPORT.md). La severidad es contextual para esta etapa. CRITICAL y HIGH se reservan para impactos graves respaldados por evidencia. La cobertura de control y las pruebas pendientes están en la [lista de seguridad](SECURITY_CHECKLIST.md).

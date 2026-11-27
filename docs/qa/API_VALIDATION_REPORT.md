@@ -1,5 +1,16 @@
 # Informe de validación API
 
+## Auditoría de aceptación del 27 de noviembre de 2026
+
+| Revisión | Éxitos comprobados por HTTP | Errores conformes muestreados | Observación |
+| --- | --- | --- | --- |
+| `develop@7e7ebe0` | 29 de 29 | 400, 401, 403, 404, 409, 429 y 500 | Una escritura real devolvió 413 al superar 32.768 bytes UTF-8. El contrato carece de esa respuesta. |
+| Candidato `871eb82` | 29 de 29 | 400, 401, 403, 404, 409, 413, 429 y 500 | Las 13 operaciones con cuerpo JSON declaran 413 con el esquema Error. Las 21 operaciones protegidas devolvieron 401 sin cookie. El documento tiene 45 líneas con texto mal codificado. |
+
+Swagger CLI aceptó la estructura de ambas revisiones. La auditoría HTTP ejecutó la aplicación compilada con Supertest, MongoDB aislado y Ajv 8.20.0, con referencias locales resueltas. Verificó estado, tipo de contenido, cabeceras declaradas y cuerpo. El candidato permanece pendiente de integración. [Auditoría de aceptación](SPRINT2_ACCEPTANCE_REVIEW.md).
+
+## Evidencia histórica de preflight
+
 CODEX-02 · 27 de noviembre de 2026 · OpenAPI 3.0.3
 
 El archivo observado tiene SHA-256 `4D039DE5AEB0C8BD70F3B95639418AD2E601C080D39D361652162B0B5558466B`. La revisión de los resultados y reglas de negocio consta en el [informe de contrato](API_CONTRACT_REVIEW.md).
