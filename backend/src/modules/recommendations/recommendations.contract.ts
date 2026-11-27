@@ -122,10 +122,10 @@ export function validateRecommendationOutput(
   }
 
   const { categoryId, needsClarification } = parsed.data;
-  if (needsClarification !== (categoryId === null)) {
+  if (needsClarification || categoryId === null) {
     return createManualFallbackResult('ambiguous');
   }
-  if (categoryId !== null && !activeCategoryIds.includes(categoryId)) {
+  if (!activeCategoryIds.includes(categoryId)) {
     return createManualFallbackResult('unknown_category');
   }
 
