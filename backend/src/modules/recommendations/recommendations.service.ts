@@ -12,7 +12,7 @@ import {
 const EMAIL_PATTERN = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}/gu;
 const PHONE_PATTERN = /(?<!\d)(?:\+?57[ .-]*)?(?:\d[ .()-]*){9}\d(?!\d)/gu;
 const ADDRESS_PATTERN =
-  /\b(?:calle|carrera|avenida|diagonal|transversal|cra\.?|cl\.?|av\.?)\s+\d{1,3}[a-z]?(?:\s+(?:bis|sur|este|oeste))?\s*(?:(?:#|n(?:ro\.?|[.°º])|no\.?)\s*\d{1,3}[a-z]?(?:\s*[-–]\s*\d{1,4}[a-z]?)?)?(?:\s*,?\s*(?:apto\.?|apartamento|piso|casa|interior|torre)\s*[\w-]+)*/giu;
+  /\b(?:calle|carrera|avenida|diagonal|transversal|cra\.?|cl\.?|av\.?)\s+\d{1,3}(?:[a-z]|\s+[a-z](?=\s*#|\s+(?:bis|sur|este|oeste|nro\.?|no\.?)\b))?(?:\s+(?:bis|sur|este|oeste))?\s*(?:(?:#|n(?:ro\.?|[.°º])|no\.?)\s*\d{1,3}[a-z]?(?:\s*[-–]\s*\d{1,4}[a-z]?)?)?(?:\s*,?\s*(?:apto\.?|apartamento|piso|casa|interior|torre)\s*[\w-]+)*/giu;
 
 const piiMinimizer: PiiMinimizer = {
   minimize(rawDescription) {

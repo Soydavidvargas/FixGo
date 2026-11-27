@@ -145,4 +145,57 @@ describe('recommendation service', () => {
     release(suggestion);
     await expect(pending).resolves.toEqual(createManualFallbackResult('timeout'));
   });
+
+  it('redacta la dirección completa cuando la letra de la vía está separada', async () => {
+    const recommend = vi.fn<RecommendationProvider['recommend']>().mockResolvedValue(suggestion);
+    const service = createRecommendationService({ provider: { recommend } });
+
+    await service.suggestCategory(
+      { description: 'Fuga en el lavaplatos. Carrera 12 B # 45–67, Apto 8' },
+      context,
+    );
+
+    expect(recommend).toHaveBeenCalledExactlyOnceWith(
+      'Fuga en el lavaplatos.',
+      [plumbing],
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('ofrece selección manual si la minimización solo deja datos descartados', async () => {
+    const recommend = vi.fn<RecommendationProvider['recommend']>();
+    const service = createRecommendationService({ provider: { recommend } });
+
+    await expect(
+      service.suggestCategory({ description: 'prueba@example.invalid' }, context),
+    ).resolves.toEqual(createManualFallbackResult('ambiguous'));
+    expect(recommend).not.toHaveBeenCalled();
+  });
+
+  it('omite el proveedor cuando otro paso ya consume todo el presupuesto de la ruta', async () => {
+    const recommend = vi.fn<RecommendationProvider['recommend']>();
+    const service = createRecommendationService({ provider: { recommend } });
+
+    await expect(service.suggestCategory(input, { ...context, timeoutMs: 0 })).resolves.toEqual(
+      createManualFallbackResult('timeout'),
+    );
+    expect(recommend).not.toHaveBeenCalled();
+  });
+
+  it('aplica el presupuesto restante de la ruta cuando es menor al límite global', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+    const recommend = vi
+      .fn<RecommendationProvider['recommend']>()
+      .mockImplementation(() => new Promise(() => undefined));
+    const service = createRecommendationService({ provider: { recommend } });
+
+    const result = service.suggestCategory(input, { ...context, timeoutMs: 450 });
+    await vi.advanceTimersByTimeAsync(449);
+    expect(recommend.mock.calls[0]?.[2].aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+
+    await expect(result).resolves.toEqual(createManualFallbackResult('timeout'));
+    expect(recommend.mock.calls[0]?.[2].aborted).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
 });
