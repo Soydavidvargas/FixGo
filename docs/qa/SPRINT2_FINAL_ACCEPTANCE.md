@@ -65,8 +65,13 @@ Según [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md) (54 requisitos):
 
 ---
 
-## 5. Recomendación
+## 5. Cierre condicional ejecutado en `develop`
 
-Se recomienda **ACEPTAR CONDICIONALMENTE el Sprint 2** sobre el candidato `sprint2/backend@8a79716`:
-1. Autorizar al propietario o revisor correspondiente a integrar `sprint2/backend` hacia `develop` (conservando sin cambios el checkout `main` y sin iniciar Sprint 3 hasta orden explícita).
-2. Mantener `GEMINI_ENABLED=false` hasta que el propietario confirme la rotación de la clave (`RNF-005`/`SEC-08`) y autorice ejecutar el piloto real controlado para cerrar `RF-011`.
+Integración autorizada por el Product Owner ejecutada localmente en `develop` (preservando `sprint2/qa-ai@bbd3267` —incluida `sprint2-acceptance.test.ts` de `8fa30fe` y `CODEX_PAUSE.md`— junto a `sprint2/backend@8a79716` / `5f381ed`), sin push remoto, sin merge hacia `main` y sin iniciar el Sprint 3:
+
+1. **Estado operativo de IA**: `GEMINI_ENABLED=false` y funcionamiento completo mediante selección manual hasta disponer de clave privada válida y cuota autorizada (`RF-011`).
+2. **Pendiente de seguridad operativa (`SEC-08` / `RNF-005`)**: la revocación de la clave anterior permanece registrada como **pendiente** hasta confirmación explícita del propietario.
+3. **Traslado de alcance**:
+   - **Sprint 3 (Frontend)**: `PB-12..PB-17`, `RF-012`, `RN-011`, `RNF-006` y base accesible UI (`RNF-010`).
+   - **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: `PB-18..PB-20`, `RNF-002`, `RNF-007`, `RNF-010` (WCAG 2.2 AA) y `RNF-013`.
+4. Referencias de cierre: [README.md](../../README.md) · [BACKLOG.md](../BACKLOG.md) · [TRACEABILITY_MATRIX.md](TRACEABILITY_MATRIX.md) · [CODEX_PAUSE.md](../ai/handoffs/CODEX_PAUSE.md).

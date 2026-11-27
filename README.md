@@ -1,26 +1,66 @@
 # FixGo
-Plataforma colombiana de servicios a domicilio. Sprint 1: paquete de especificación, no aplicación ejecutable.
 
-## Documentación
-- docs/FixGo_SRS_v1.0.pdf: requisitos originales.
-- docs/FixGo_TRD_v1.0.pdf: decisiones técnicas propuestas.
-- docs/FixGo_Mockups_v2.0.pdf y DESIGN.md: referencia visual.
-- openapi.yaml: contrato REST.
-- AGENTS.md: reglas para agentes.
+Plataforma colombiana de servicios a domicilio (electricidad, plomería y mantenimiento). Monorepo con npm workspaces (`Node.js >= 22`, `TypeScript`, `Express 5`, `Mongoose/MongoDB`, `Zod` y contrato `OpenAPI 3.0.3`).
 
-## Inicio previsto (Sprint 2)
-1. Crear repositorio Git y copiar este paquete a su raíz.
-2. Instalar Node.js LTS, npm y MongoDB local o Atlas.
-3. Crear workspaces frontend y backend; generar package.json y lockfile.
-4. Copiar .env.example a .env, configurar URI, secreto aleatorio y modelo Gemini disponible. No subir .env.
-5. Configurar proxy Vite /api al backend; en producción proxy mismo origen HTTPS.
-6. Una vez creados los scripts: npm ci, npm run seed, npm run dev, npm run test, npm run build. Estos comandos son objetivos, todavía no existen en este paquete.
+---
 
-## Estructura prevista
-frontend/src/{pages,components,services,layouts}; backend/src/{routes,controllers,services,models,middlewares,validators}; docs/; tests/.
+## Estado actual del proyecto
 
-## Flujo MVP
-Registro -> categoría IA/manual -> técnico -> solicitud -> aceptación -> ejecución -> finalización -> calificación.
+- **Sprint 1 (Especificación y diseño)**: Completado.
+- **Sprint 2 (Backend, persistencia y lógica de negocio)**: **Cerrado condicionalmente e integrado en `develop`**.
+  - `45` de `54` requisitos `IMPLEMENTADO Y VERIFICADO` (backend `PB-06`–`PB-11` y soporte API de `PB-17`, padrón oficial DANE DIVIPOLA de `1.122` municipios, invariante concurrente de último `ADMIN` con `fencingToken`, contrato OpenAPI UTF-8 con `29` operaciones y `413`, y modo manual sin Gemini API).
+  - **IA / Gemini API (`GEMINI_ENABLED=false`)**: deshabilitada por defecto en esta entrega; la plataforma opera íntegramente mediante selección manual sin llamadas externas hasta que el propietario confirme la revocación de la clave anterior (`RNF-005` / `SEC-08`) y provea una clave privada válida con cuota autorizada (`RF-011`).
+- **Sprint 3 (Frontend React/Vite/TS)**: Trasladado y pendiente de inicio (`PB-12..PB-17`, incluyendo `RF-012`, `RN-011` y `RNF-006`).
+- **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: Pendiente (`PB-18..PB-20`, incluyendo `RNF-002`, `RNF-007`, `RNF-010` y `RNF-013`).
 
-## Estado
-No se ha creado repositorio remoto, backend, base de datos ni despliegue. Revisar TRD y contrato antes de programar.
+---
+
+## Documentación principal
+
+- [FixGo_SRS_v1.0.pdf](docs/FixGo_SRS_v1.0.pdf): especificación de requisitos.
+- [FixGo_TRD_v1.0.pdf](docs/FixGo_TRD_v1.0.pdf): arquitectura y decisiones técnicas.
+- [DESIGN.md](DESIGN.md) y [FixGo_Mockups_v2.0.pdf](docs/FixGo_Mockups_v2.0.pdf): referencia visual (Sprint 3).
+- [openapi.yaml](openapi.yaml): contrato REST (`29` operaciones, `13` cuerpos JSON con `413`).
+- [docs/BACKLOG.md](docs/BACKLOG.md): estado por sprint y traslado de requisitos a Sprint 3 y Sprint 4.
+- [docs/qa/TRACEABILITY_MATRIX.md](docs/qa/TRACEABILITY_MATRIX.md): matriz de los `54` requisitos.
+- [docs/qa/SPRINT2_FINAL_ACCEPTANCE.md](docs/qa/SPRINT2_FINAL_ACCEPTANCE.md): dictamen y cierre condicional del Sprint 2.
+- [AGENTS.md](AGENTS.md): reglas obligatorias para agentes.
+
+---
+
+## Ejecución local del backend (`@fixgo/backend`)
+
+1. Copiar `.env.example` a `.env` (no versionar `.env`) y configurar `MONGODB_URI`, `JWT_SECRET` (mínimo 32 caracteres) y `APP_ORIGIN`. Mantener `GEMINI_ENABLED=false` y `GEMINI_API_KEY` vacía mientras no exista clave autorizada.
+2. Iniciar MongoDB local (por ejemplo con `docker compose up -d mongodb`).
+3. Instalar dependencias y ejecutar scripts desde la raíz:
+
+```bash
+npm ci --offline --no-audit --no-fund
+npm run seed          # Carga idempotente de 3 categorías y 12 servicios
+npm run create-admin  # Aprovisionamiento controlado de cuenta ADMIN
+npm run dev           # Backend en desarrollo
+```
+
+### Scripts de calidad y verificación
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run test:coverage
+```
+
+Para ejecutar las pruebas de integración y aceptación contra una instancia aislada de MongoDB:
+
+```bash
+# Definir URI exclusiva de prueba (puerto distinto a 27017 y base /fixgo_test_<32hex>)
+FIXGO_TEST_MONGODB_URI=mongodb://127.0.0.1:27019/fixgo_test_0123456789abcdef0123456789abcdef
+FIXGO_VERIFY_SPRINT2_BACKEND_FIXES=1
+```
+
+## Estructura actual del repositorio
+
+- `backend/src/{config,controllers,errors,middlewares,models,modules,routes,scripts,services,validators}`: API REST `@fixgo/backend`.
+- `backend/tests/{unit,integration,helpers}`: pruebas unitarias, de integración, contrato OpenAPI y aceptación.
+- `docs/{ai,qa}` y `docs/BACKLOG.md`: bitácoras multiagente, auditorías QA/seguridad y trazabilidad.
+- `frontend/`: planificado para Sprint 3 (`PB-12..PB-17`).
