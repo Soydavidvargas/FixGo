@@ -1,6 +1,7 @@
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { type Express, type RequestHandler, type Router } from 'express';
+import type { RateLimitRequestHandler } from 'express-rate-limit';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import type { Logger } from 'pino';
@@ -10,14 +11,31 @@ import type { AppEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
 import { loadOpenApiSpec, type OpenApiDocument } from './config/openapi.js';
 import type { DatabaseHealthChecker } from './controllers/health.controller.js';
-import { createAuthMiddleware } from './middlewares/auth.middleware.js';
+import { createAuthMiddleware, requireRole } from './middlewares/auth.middleware.js';
 import { createErrorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import { createOriginGuard } from './middlewares/originGuard.js';
-import { createLoginRateLimiter } from './middlewares/rateLimit.middleware.js';
+import { createAiRateLimiter, createLoginRateLimiter } from './middlewares/rateLimit.middleware.js';
 import { requestIdMiddleware } from './middlewares/requestId.js';
+import type { ActiveCategorySummary } from './modules/recommendations/recommendations.contract.js';
 import { createAuthRouter } from './routes/auth.routes.js';
+import { createCatalogRouter } from './routes/catalog.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
+import { createProfileRouter } from './routes/profile.routes.js';
 import { SESSION_COOKIE_NAME } from './services/auth.service.js';
+import { getActiveCategoriesForAI } from './services/catalog.service.js';
+
+/**
+ * Dependencies injected into Codex's PB-10 recommendations router factory
+ * so POST /api/v1/recommendations reuses FixGo auth, rate limiting, and active catalog queries.
+ */
+export interface RecommendationsMountDeps {
+  env: AppEnv;
+  logger: Logger;
+  requireAuth: RequestHandler;
+  requireClientRole: RequestHandler;
+  aiRateLimiter: RateLimitRequestHandler;
+  getActiveCategories: () => Promise<ActiveCategorySummary[]>;
+}
 
 export interface CreateAppOptions {
   env: AppEnv;
@@ -25,6 +43,8 @@ export interface CreateAppOptions {
   checkDb?: DatabaseHealthChecker;
   openApiSpec?: OpenApiDocument;
   loginRateLimitMax?: number;
+  aiRateLimitMax?: number;
+  recommendationsRouterFactory?: ((deps: RecommendationsMountDeps) => Router) | undefined;
   configureBeforeErrorHandlers?: ((app: Express) => void) | undefined;
 }
 
@@ -94,9 +114,14 @@ export function createApp(options: CreateAppOptions): Express {
   app.use('/api/v1', createHealthRouter({ checkDb }));
 
   const requireAuth = createAuthMiddleware(options.env.JWT_SECRET);
+  const requireClientRole = requireRole('CLIENT');
   const loginRateLimiter = createLoginRateLimiter(
     options.loginRateLimitMax !== undefined ? { max: options.loginRateLimitMax } : undefined,
   );
+  const aiRateLimiter = createAiRateLimiter(
+    options.aiRateLimitMax !== undefined ? { max: options.aiRateLimitMax } : undefined,
+  );
+
   app.use(
     '/api/v1/auth',
     createAuthRouter({
@@ -105,6 +130,22 @@ export function createApp(options: CreateAppOptions): Express {
       loginRateLimiter,
     }),
   );
+  app.use('/api/v1', createProfileRouter({ requireAuth }));
+  app.use('/api/v1', createCatalogRouter());
+
+  if (options.recommendationsRouterFactory) {
+    app.use(
+      '/api/v1',
+      options.recommendationsRouterFactory({
+        env: options.env,
+        logger,
+        requireAuth,
+        requireClientRole,
+        aiRateLimiter,
+        getActiveCategories: getActiveCategoriesForAI,
+      }),
+    );
+  }
 
   if (options.configureBeforeErrorHandlers) {
     options.configureBeforeErrorHandlers(app);
