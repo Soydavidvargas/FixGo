@@ -110,10 +110,12 @@ export function createApp(options: CreateAppOptions): Express {
     }),
   );
 
-  app.get('/api/v1/openapi.json', (_req, res) => {
-    res.status(200).json(openApiSpec);
-  });
-  app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  if (options.env.ENABLE_SWAGGER) {
+    app.get('/api/v1/openapi.json', (_req, res) => {
+      res.status(200).json(openApiSpec);
+    });
+    app.use('/api/v1/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
+  }
 
   app.use('/api/v1', createHealthRouter({ checkDb }));
 

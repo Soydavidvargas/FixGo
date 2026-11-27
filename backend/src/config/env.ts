@@ -24,6 +24,7 @@ export const envSchema = z
       .string()
       .url('APP_ORIGIN debe ser una URL válida')
       .default('http://localhost:5173'),
+    GEMINI_ENABLED: z.enum(['true', 'false']).optional(),
     GEMINI_API_KEY: z.string().optional().default(''),
     GEMINI_MODEL: z.string().optional().default(''),
     AI_TIMEOUT_MS: z.coerce
@@ -33,6 +34,7 @@ export const envSchema = z
       .max(15000, 'AI_TIMEOUT_MS no puede exceder 15000 ms (RNF-008)')
       .default(15000),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).optional(),
+    ENABLE_SWAGGER: z.enum(['true', 'false']).optional(),
   })
   .superRefine((data, ctx) => {
     if (data.NODE_ENV === 'production' && data.JWT_SECRET === PLACEHOLDER_JWT_SECRET) {
@@ -44,8 +46,13 @@ export const envSchema = z
     }
   });
 
-export type AppEnv = Omit<z.infer<typeof envSchema>, 'LOG_LEVEL'> & {
+export type AppEnv = Omit<
+  z.infer<typeof envSchema>,
+  'LOG_LEVEL' | 'ENABLE_SWAGGER' | 'GEMINI_ENABLED'
+> & {
   LOG_LEVEL: 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent';
+  ENABLE_SWAGGER: boolean;
+  GEMINI_ENABLED: boolean;
 };
 
 /**
@@ -61,9 +68,20 @@ export function parseEnv(source: Record<string, string | undefined>): AppEnv {
   }
 
   const defaultLogLevel = parsed.data.NODE_ENV === 'test' ? 'silent' : 'info';
+  const enableSwagger =
+    parsed.data.ENABLE_SWAGGER !== undefined
+      ? parsed.data.ENABLE_SWAGGER === 'true'
+      : parsed.data.NODE_ENV !== 'production';
+  const geminiEnabled =
+    parsed.data.GEMINI_ENABLED !== undefined
+      ? parsed.data.GEMINI_ENABLED === 'true'
+      : Boolean(parsed.data.GEMINI_API_KEY.trim() && parsed.data.GEMINI_MODEL.trim());
+
   return {
     ...parsed.data,
     LOG_LEVEL: parsed.data.LOG_LEVEL ?? defaultLogLevel,
+    ENABLE_SWAGGER: enableSwagger,
+    GEMINI_ENABLED: geminiEnabled,
   };
 }
 

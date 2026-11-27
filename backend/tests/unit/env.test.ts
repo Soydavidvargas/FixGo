@@ -64,5 +64,41 @@ describe('parseEnv', () => {
     });
 
     expect(env.MONGODB_URI).toBe('mongodb+srv://cluster0.example.mongodb.net/fixgo');
+    expect(env.ENABLE_SWAGGER).toBe(true);
+  });
+
+  it('disables ENABLE_SWAGGER by default in production unless explicitly enabled (SEC-05)', () => {
+    const prodDefault = parseEnv({
+      ...VALID_BASE_ENV,
+      NODE_ENV: 'production',
+    });
+    expect(prodDefault.ENABLE_SWAGGER).toBe(false);
+
+    const prodEnabled = parseEnv({
+      ...VALID_BASE_ENV,
+      NODE_ENV: 'production',
+      ENABLE_SWAGGER: 'true',
+    });
+    expect(prodEnabled.ENABLE_SWAGGER).toBe(true);
+  });
+
+  it('defaults GEMINI_ENABLED to false without API key and honors explicit GEMINI_ENABLED=false', () => {
+    const noKey = parseEnv(VALID_BASE_ENV);
+    expect(noKey.GEMINI_ENABLED).toBe(false);
+
+    const disabledWithKey = parseEnv({
+      ...VALID_BASE_ENV,
+      GEMINI_ENABLED: 'false',
+      GEMINI_API_KEY: 'synthetic-key-ignored-when-disabled',
+      GEMINI_MODEL: 'gemini-3.1-flash-lite',
+    });
+    expect(disabledWithKey.GEMINI_ENABLED).toBe(false);
+
+    const implicitEnabled = parseEnv({
+      ...VALID_BASE_ENV,
+      GEMINI_API_KEY: 'synthetic-key-enabled',
+      GEMINI_MODEL: 'gemini-3.1-flash-lite',
+    });
+    expect(implicitEnabled.GEMINI_ENABLED).toBe(true);
   });
 });

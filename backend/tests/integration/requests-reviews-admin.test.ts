@@ -250,12 +250,13 @@ describe.runIf(mongoUri !== null)(
       expect([rev1.status, rev2.status].sort()).toEqual([201, 409]);
       expect(await ReviewModel.countDocuments({ requestId })).toBe(1);
 
-      // Public reviews hide clientId
+      // Public reviews hide clientId and requestId (SEC-09)
       const pubReviews = await request(app).get(`/api/v1/technicians/${ctx.techId}/reviews`);
       expect(pubReviews.status).toBe(200);
       expect(pubReviews.body).toHaveLength(1);
       expect(pubReviews.body[0].rating).toBe(5);
       expect(pubReviews.body[0].clientId).toBeUndefined();
+      expect(pubReviews.body[0].requestId).toBeUndefined();
     });
 
     it('resolves concurrent ACCEPTED vs CANCELLED race atomically with single history entry (TRD 05)', async () => {

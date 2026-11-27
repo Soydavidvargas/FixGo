@@ -125,6 +125,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
@@ -191,6 +197,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
           content:
             application/json:
               schema:
@@ -382,6 +394,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
@@ -503,6 +521,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
           content:
             application/json:
               schema:
@@ -921,6 +945,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
@@ -983,6 +1013,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
           content:
             application/json:
               schema:
@@ -1198,6 +1234,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
@@ -1265,6 +1307,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
           content:
             application/json:
               schema:
@@ -1401,6 +1449,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
@@ -1463,6 +1517,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
           content:
             application/json:
               schema:
@@ -1599,6 +1659,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       requestBody:
         required: true
         content:
@@ -1661,6 +1727,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
           content:
             application/json:
               schema:
@@ -1801,6 +1873,12 @@ paths:
                 $ref: '#/components/schemas/Error'
         '500':
           description: Error controlado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Cuerpo de solicitud superior al límite de 32 KB
           content:
             application/json:
               schema:

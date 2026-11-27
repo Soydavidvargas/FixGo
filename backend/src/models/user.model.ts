@@ -38,6 +38,11 @@ const userSchema = new Schema(
       type: Date,
       required: true,
     },
+    adminFenceToken: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
   },
   {
     timestamps: true,
