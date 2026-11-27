@@ -28,6 +28,6 @@ Inyectar el doble de Gemini en el punto acordado de la aplicación. Registrar in
 
 ## Contratos requeridos
 
-- PB-07 entrega `requireAuth` y `requireRole('CLIENT')`, junto con la forma del usuario validado y una forma de revocar sesiones por login/logout.
+- PB-07 entrega la sesión revocable y las guardas de cliente. El borrador de Antigravity usa `createAuthMiddleware(jwtSecret)`, `requireRole('CLIENT')` y `req.auth.userId`. Confirmar los exports y el orden con el commit de entrega.
 - PB-08 entrega el lector de categorías activas y el mecanismo para confirmar vigencia del ID sugerido. Se deben poder preparar fixtures activos e inactivos con el esquema real.
 - Antigravity y CODEX-02 coordinan montaje, rate limiter, nombres de exports y la variable para el entorno MongoDB de pruebas (hoy `FIXGO_TEST_MONGODB_URI` en QA). Las pruebas reutilizarán el mismo middleware de la ruta de producción. La confirmación visual de la recomendación se comprueba en Sprint 3.

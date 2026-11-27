@@ -23,7 +23,7 @@
 
 ## Dependencias pendientes
 
-El último código observado de Antigravity está en `sprint2/backend` (`1e477bc`). El handoff actualizado de Etapa 1 describe las interfaces previstas `requireAuth`, `requireRole('CLIENT')`, `aiRateLimiter` y el lector de categorías activas. Los contratos ejecutables siguen pendientes.
+Al cierre, `sprint2/backend` apuntaba a `c34b8a0` y tenía cambios locales de PB-07 en curso. El borrador contiene `createAuthMiddleware(jwtSecret)`, `requireRole('CLIENT')`, `req.auth.userId` y `createAiRateLimiter`. La entrega confirmada de PB-07, el lector de categorías activas y el montaje siguen pendientes.
 
 - **Antigravity**. Entregar autenticación, revocación, catálogo activo y punto de montaje. Acordar el acceso al usuario validado, la comprobación del ID activo al finalizar y el nombre de la variable de pruebas MongoDB.
 - **CODEX-02**. Montar `POST /api/v1/recommendations` cuando se entreguen esas dependencias y ejecutar REC-01 a REC-13 con los middlewares reales. La confirmación visual queda para Sprint 3.
