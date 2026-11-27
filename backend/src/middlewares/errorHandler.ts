@@ -15,8 +15,8 @@ function isBodyParserError(err: unknown): err is BodyParserError {
 /**
  * Handles unmatched routes by forwarding a standardized 404 AppError.
  */
-export function notFoundHandler(req: Request, _res: Response, next: NextFunction): void {
-  next(new NotFoundError(`Ruta no encontrada: ${req.method} ${req.originalUrl}`, 'NOT_FOUND'));
+export function notFoundHandler(_req: Request, _res: Response, next: NextFunction): void {
+  next(new NotFoundError('Recurso no encontrado', 'NOT_FOUND'));
 }
 
 /**
@@ -80,7 +80,7 @@ export function createErrorHandler(logger: Logger) {
     logger.error(
       {
         requestId,
-        err: err instanceof Error ? { name: err.name, message: err.message } : { err },
+        errName: err instanceof Error ? err.name : 'UnknownError',
       },
       'Error interno no controlado',
     );

@@ -3,13 +3,32 @@ import { ForbiddenError } from '../errors/AppError.js';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
+export interface OriginGuardOptions {
+  allowedOrigin: string;
+  sessionCookieName?: string;
+  requireOriginWithCookie?: boolean;
+}
+
 /**
  * Enforces Origin header matching APP_ORIGIN on mutating HTTP requests (TRD 03).
- * Requests without an Origin header (e.g., server-to-server or same-host non-browser calls)
- * are allowed here and guarded by SameSite=Lax HttpOnly session cookies.
+ * In production (or when requireOriginWithCookie=true), mutating requests carrying a
+ * session cookie must present a matching Origin header.
  */
-export function createOriginGuard(allowedOrigin: string) {
-  const normalizedAllowed = new URL(allowedOrigin).origin;
+export function createOriginGuard(options: string | OriginGuardOptions) {
+  const resolved =
+    typeof options === 'string'
+      ? {
+          allowedOrigin: options,
+          sessionCookieName: 'fixgo_session',
+          requireOriginWithCookie: false,
+        }
+      : {
+          allowedOrigin: options.allowedOrigin,
+          sessionCookieName: options.sessionCookieName ?? 'fixgo_session',
+          requireOriginWithCookie: options.requireOriginWithCookie ?? false,
+        };
+
+  const normalizedAllowed = new URL(resolved.allowedOrigin).origin;
 
   return (req: Request, _res: Response, next: NextFunction): void => {
     if (!MUTATING_METHODS.has(req.method.toUpperCase())) {
@@ -19,6 +38,15 @@ export function createOriginGuard(allowedOrigin: string) {
 
     const originHeader = req.header('origin');
     if (!originHeader) {
+      const cookies = req.cookies as Record<string, unknown> | undefined;
+      const hasSessionCookie =
+        cookies !== undefined && typeof cookies[resolved.sessionCookieName] === 'string';
+      if (resolved.requireOriginWithCookie && hasSessionCookie) {
+        next(
+          new ForbiddenError('Cabecera Origin requerida para esta operación', 'FORBIDDEN_ORIGIN'),
+        );
+        return;
+      }
       next();
       return;
     }
