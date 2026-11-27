@@ -1,0 +1,187 @@
+import { ConflictError, NotFoundError } from '../errors/AppError.js';
+import { CategoryModel, toCategoryDto, type CategoryDto } from '../models/category.model.js';
+import { RequestModel } from '../models/request.model.js';
+import { ServiceModel, toServiceDto, type ServiceDto } from '../models/service.model.js';
+import { toUserDto, UserModel, type UserDto } from '../models/user.model.js';
+import { projectRequestForActor, type RequestDto } from '../modules/requests/stateMachine.js';
+import { revokeAllUserSessions } from './auth.service.js';
+import type {
+  AdminRequestsQuery,
+  CategoryInput,
+  ServiceInput,
+} from '../validators/admin.validators.js';
+import { toPaginationParams, type PaginationQuery } from '../validators/common.validators.js';
+
+function isMongoDuplicateKeyError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code?: unknown }).code === 11000
+  );
+}
+
+export interface AdminMetricsDto {
+  activeUsers: number;
+  technicians: number;
+  pendingRequests: number;
+  completedRequests: number;
+}
+
+export async function listAllCategoriesAdmin(): Promise<CategoryDto[]> {
+  const docs = await CategoryModel.find().sort({ name: 1 }).lean();
+  return docs.map(toCategoryDto);
+}
+
+export async function createCategoryAdmin(input: CategoryInput): Promise<CategoryDto> {
+  try {
+    const created = await CategoryModel.create(input);
+    return toCategoryDto(created);
+  } catch (error) {
+    if (isMongoDuplicateKeyError(error)) {
+      throw new ConflictError('Ya existe una categoría con ese slug', 'SLUG_ALREADY_EXISTS');
+    }
+    throw error;
+  }
+}
+
+export async function updateCategoryAdmin(
+  categoryId: string,
+  input: CategoryInput,
+): Promise<CategoryDto> {
+  try {
+    const updated = await CategoryModel.findByIdAndUpdate(
+      categoryId,
+      { $set: input },
+      { returnDocument: 'after', runValidators: true },
+    ).lean();
+    if (!updated) {
+      throw new NotFoundError('Categoría no encontrada', 'NOT_FOUND');
+    }
+    return toCategoryDto(updated);
+  } catch (error) {
+    if (isMongoDuplicateKeyError(error)) {
+      throw new ConflictError('Ya existe una categoría con ese slug', 'SLUG_ALREADY_EXISTS');
+    }
+    throw error;
+  }
+}
+
+export async function listAllServicesAdmin(): Promise<ServiceDto[]> {
+  const docs = await ServiceModel.find().sort({ name: 1 }).lean();
+  return docs.map(toServiceDto);
+}
+
+export async function createServiceAdmin(input: ServiceInput): Promise<ServiceDto> {
+  const category = await CategoryModel.findById(input.categoryId).select('_id').lean();
+  if (!category) {
+    throw new NotFoundError('Categoría padre no encontrada', 'CATEGORY_NOT_FOUND');
+  }
+
+  const created = await ServiceModel.create(input);
+  return toServiceDto(created);
+}
+
+export async function updateServiceAdmin(
+  serviceId: string,
+  input: ServiceInput,
+): Promise<ServiceDto> {
+  const category = await CategoryModel.findById(input.categoryId).select('_id').lean();
+  if (!category) {
+    throw new NotFoundError('Categoría padre no encontrada', 'CATEGORY_NOT_FOUND');
+  }
+
+  const updated = await ServiceModel.findByIdAndUpdate(
+    serviceId,
+    { $set: input },
+    { returnDocument: 'after', runValidators: true },
+  ).lean();
+  if (!updated) {
+    throw new NotFoundError('Servicio no encontrado', 'NOT_FOUND');
+  }
+  return toServiceDto(updated);
+}
+
+export async function listUsersAdmin(query: PaginationQuery): Promise<UserDto[]> {
+  const { skip, limit } = toPaginationParams(query);
+  const docs = await UserModel.find().sort({ createdAt: -1 }).skip(skip).limit(limit).lean();
+  return docs.map(toUserDto);
+}
+
+/**
+ * Activates or deactivates a user while protecting the last active ADMIN account
+ * and revoking all active sessions upon deactivation (RF-021, RN-015, TRD 03).
+ */
+export async function setUserActiveAdmin(userId: string, active: boolean): Promise<UserDto> {
+  const target = await UserModel.findById(userId).lean();
+  if (!target) {
+    throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+  }
+
+  if (!active && target.role === 'ADMIN' && target.active) {
+    const otherActiveAdmins = await UserModel.countDocuments({
+      role: 'ADMIN',
+      active: true,
+      _id: { $ne: target._id },
+    });
+    if (otherActiveAdmins === 0) {
+      throw new ConflictError(
+        'No se puede desactivar el último administrador activo',
+        'LAST_ADMIN_PROTECTED',
+      );
+    }
+  }
+
+  const updated = await UserModel.findByIdAndUpdate(
+    userId,
+    { $set: { active } },
+    { returnDocument: 'after' },
+  ).lean();
+
+  if (!updated) {
+    throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+  }
+
+  if (!active) {
+    await revokeAllUserSessions(userId);
+  }
+
+  return toUserDto(updated);
+}
+
+export async function getAdminMetrics(): Promise<AdminMetricsDto> {
+  const [activeUsers, technicians, pendingRequests, completedRequests] = await Promise.all([
+    UserModel.countDocuments({ active: true }),
+    UserModel.countDocuments({ role: 'TECHNICIAN', active: true }),
+    RequestModel.countDocuments({ status: 'PENDING' }),
+    RequestModel.countDocuments({ status: 'COMPLETED' }),
+  ]);
+
+  return {
+    activeUsers,
+    technicians,
+    pendingRequests,
+    completedRequests,
+  };
+}
+
+export async function listAdminRequests(query: AdminRequestsQuery): Promise<RequestDto[]> {
+  const filter: Record<string, unknown> = {};
+  if (query.status) {
+    filter['status'] = query.status;
+  }
+
+  if (query.categoryId) {
+    const serviceIds = await ServiceModel.find({ categoryId: query.categoryId }).distinct('_id');
+    filter['serviceId'] = { $in: serviceIds };
+  }
+
+  const { skip, limit } = toPaginationParams(query);
+  const docs = await RequestModel.find(filter)
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit)
+    .lean();
+
+  return docs.map((doc) => projectRequestForActor(doc, 'ADMIN'));
+}
