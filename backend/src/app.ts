@@ -17,10 +17,13 @@ import { createOriginGuard } from './middlewares/originGuard.js';
 import { createAiRateLimiter, createLoginRateLimiter } from './middlewares/rateLimit.middleware.js';
 import { requestIdMiddleware } from './middlewares/requestId.js';
 import type { ActiveCategorySummary } from './modules/recommendations/recommendations.contract.js';
+import { createAdminRouter } from './routes/admin.routes.js';
 import { createAuthRouter } from './routes/auth.routes.js';
 import { createCatalogRouter } from './routes/catalog.routes.js';
 import { createHealthRouter } from './routes/health.routes.js';
 import { createProfileRouter } from './routes/profile.routes.js';
+import { createRequestRouter } from './routes/request.routes.js';
+import { createReviewRouter } from './routes/review.routes.js';
 import { SESSION_COOKIE_NAME } from './services/auth.service.js';
 import { getActiveCategoriesForAI } from './services/catalog.service.js';
 
@@ -132,6 +135,9 @@ export function createApp(options: CreateAppOptions): Express {
   );
   app.use('/api/v1', createProfileRouter({ requireAuth }));
   app.use('/api/v1', createCatalogRouter());
+  app.use('/api/v1', createRequestRouter({ requireAuth }));
+  app.use('/api/v1', createReviewRouter({ requireAuth }));
+  app.use('/api/v1/admin', createAdminRouter({ requireAuth }));
 
   if (options.recommendationsRouterFactory) {
     app.use(
