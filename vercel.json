@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://fixgo-api.onrender.com/api/:path*"
+      "destination": "https://replace-with-authorized-render.invalid/api/:path*"
     },
     {
       "source": "/((?!api/).*)",

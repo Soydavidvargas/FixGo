@@ -4,6 +4,8 @@
 - **Equipo / Stack**: Monorepo npm workspaces · React 19 + Vite 8 + TypeScript + Tailwind CSS + shadcn/ui · Express + TypeScript + Mongoose + Zod · MongoDB · OpenAPI 3.0.3.
 - **Documentos de soporte**: [Manual de Usuario](USER_MANUAL.md) · [Matriz 26 Interfaces y Evidencia Visual](qa/SPRINT3_VISUAL_ACCEPTANCE.md) · [Optimización Frontend](qa/SPRINT4_FRONTEND_OPTIMIZATION.md) · [Despliegue Vercel](DEPLOYMENT_VERCEL.md).
 
+Prepara la demostración con cuentas, direcciones y solicitudes ficticias en un entorno aislado. Usa una sesión de navegador por rol y verifica el endpoint de salud antes de comenzar. [Instalación local](SPRINT4_RELEASE_RUNBOOK.md#instalación-local) · [Notas de v1.0.0](RELEASE_V1.0.0.md)
+
 ---
 
 ## 1. Apertura e Identificación del Problema (1 min)
@@ -13,7 +15,7 @@
 ## 2. Arquitectura, Contrato OpenAPI y Seguridad (2 min)
 - **Contrato único**: `openapi.yaml` (29 operaciones verificadas en pruebas HTTP, esquema estándar de errores `{ code, message, requestId }` y límites 413/UTF-8).
 - **Seguridad y privacidad clave**:
-  - Sesiones con **JWT en cookie `HttpOnly` revocable** almacenada en MongoDB (cero tokens en `localStorage`).
+  - El navegador recibe un JWT en cookie `HttpOnly`. MongoDB conserva la sesión revocable asociada.
   - **Control de acceso por rol y propiedad** en servidor; **SEC-07** protege atómicamente al último administrador activo ante concurrencia.
   - **Privacidad de domicilio**: la dirección exacta no se expone en el catálogo público ni al técnico mientras la solicitud esté `PENDING`.
   - **Modo Manual Garantizado**: el adaptador de Gemini reside exclusivamente en servidor con timeout y fallback, permaneciendo **deshabilitado (`GEMINI_ENABLED=false`)** con selección manual completa.
@@ -42,5 +44,5 @@
 
 ## 4. Calidad, Rendimiento y Preparación de Despliegue (2 min)
 - **Optimización verificada**: lazy loading de rutas internas (`clientRoutes`, `technicianRoutes`, `adminRoutes`) y segmentación vendor con Rolldown, eliminando el chunk único de `630.32 kB` (entrada inicial reducida a `79.10 kB`, `-15.36 %` bytes JS iniciales en `/` y `-24.26 %` en `FCP` local).
-- **Calidad y pruebas**: suites unitarias e integración HTTP en backend y frontend, recorrido E2E Chromium de los 3 roles, prueba de carga backend (`RNF-007`: 10.027 peticiones, 0 errores) y matriz completa de las 26 interfaces con 36 capturas reales.
+- **Calidad y pruebas**. Suites unitarias e integración HTTP, recorrido Chromium de los tres roles, prueba de carga local del backend con 10.027 peticiones y cero errores, y matriz de 26 interfaces con 38 capturas.
 - **Preparación de despliegue**: arquitectura Vercel (`/api/*` proxy HTTPS en mismo origen via `vercel.json`) → Render (Express) → MongoDB Atlas; estado pendiente honesto antes de producción pública (auditoría externa con lector de pantalla para WCAG 2.2 AA integral, prueba en staging HTTPS real y habilitación opcional futura de Gemini bajo clave privada autorizada).

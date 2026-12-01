@@ -39,7 +39,7 @@
 | `/services` | `FCP` / `Load` | `400 ms` / `338 ms` | `316 ms` / `256 ms` | **-84 ms / -82 ms** |
 | `/login` | `FCP` / `Load` | `440 ms` / `383 ms` | `292 ms` / `218 ms` | **-148 ms / -165 ms** |
 
-*Nota*: Las mediciones corresponden a ejecución controlada sobre loopback local (`127.0.0.1`) y reflejan el recorte real de JavaScript analizado en carga inicial al diferir los módulos `client`, `technician` y `admin`; en producción CDN con HTTP/2 el ahorro en caché de vendor chunks incrementa en visitas recurrentes.
+Las mediciones corresponden a ejecuciones locales en loopback (`127.0.0.1`) con carga fría. El comportamiento del CDN y la caché en visitas recurrentes queda por medir en un entorno autorizado.
 
 ---
 

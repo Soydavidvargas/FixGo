@@ -28,6 +28,9 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 - [Respaldo y recuperación de MongoDB](docs/MONGODB_RECOVERY.md)
 - [Manual técnico y preparación de despliegue del Sprint 4](docs/SPRINT4_RELEASE_RUNBOOK.md)
 - [Acta técnica del candidato Sprint 4](docs/qa/SPRINT4_TECHNICAL_ACCEPTANCE.md)
+- [Notas de lanzamiento y aceptación local de FixGo v1.0.0](docs/RELEASE_V1.0.0.md)
+- [Manual de usuario](docs/USER_MANUAL.md)
+- [Guion de sustentación SENA](docs/SPRINT4_DEMO_SCRIPT_SENA.md)
 - [AGENTS.md](AGENTS.md): reglas obligatorias para agentes.
 
 ---

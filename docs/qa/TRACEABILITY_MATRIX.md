@@ -1,6 +1,6 @@
-# Matriz final de trazabilidad del candidato Sprint 4
+# Matriz de trazabilidad de FixGo v1.0.0 local
 
-Cierre condicional del Sprint 3 en `develop@e8c12c5`. Candidato del Sprint 4 en `sprint4/backend-release` · SRS v1.0 · 54 requisitos y reglas. 48 verificados en su alcance, 3 parciales, 1 pendiente y 2 bloqueados. [Acta Sprint 4](SPRINT4_TECHNICAL_ACCEPTANCE.md) · [Acta Sprint 3](SPRINT3_TECHNICAL_ACCEPTANCE.md).
+SRS v1.0 · 54 requisitos y reglas. 48 verificados en su alcance, 4 parciales y 2 bloqueados. [Notas de lanzamiento](../RELEASE_V1.0.0.md) · [Acta Sprint 4](SPRINT4_TECHNICAL_ACCEPTANCE.md) · [Acta Sprint 3](SPRINT3_TECHNICAL_ACCEPTANCE.md).
 
 ## Requisitos funcionales
 
@@ -44,7 +44,7 @@ Cierre condicional del Sprint 3 en `develop@e8c12c5`. Candidato del Sprint 4 en 
 | RNF-007 | Rendimiento · PB-18 | OPS-05 p95 <2 s con 20 usuarios concurrentes, excluida IA | OPS-06 p95 ≥2 s hace fallar la comprobación | IMPLEMENTADO Y VERIFICADO | Prueba local con 20 usuarios, seis operaciones ordinarias, p95 64,24 ms, 666,65 RPS y 0/10.027 errores. Sin Gemini. Repetir la medición para el entorno de publicación. |
 | RNF-008 | Unidad / API · PB-10 | AI-01 y AI-07 respuesta válida dentro del plazo | AI-07–AI-10 fallback al vencer o fallar proveedor | IMPLEMENTADO Y VERIFICADO | Límite de 15 s, catálogo lento, cancelación local y fallback verificados. |
 | RNF-009 | Revisión y pruebas · PB-06 a PB-11 | CODE-01 módulos testeables en puntos de entrada normales | CODE-02 detectar duplicación o acoplamiento que rompa aislamiento | IMPLEMENTADO Y VERIFICADO | Módulos, middlewares y servicios reutilizados en montaje y pruebas. |
-| RNF-010 | Navegador · PB-12 / PB-19 | UI-03 navegar por teclado, foco visible y etiquetas | UI-04 detectar barreras de foco, nombre accesible y contraste | PENDIENTE | Hay evidencia de etiquetas, encabezados y responsive en Chromium. Falta auditoría WCAG 2.2 AA integral, especialmente foco, teclado y lector de pantalla. |
+| RNF-010 | Navegador · PB-12 / PB-19 | UI-03 navegar por teclado, foco visible y etiquetas | UI-04 detectar barreras de foco, nombre accesible y contraste | PARCIAL | Antigravity documentó navegación secuencial por teclado y cierre de un diálogo con Escape, además de etiquetas, encabezados y responsive. Falta auditoría WCAG 2.2 AA integral con lector de pantalla y revisión de contraste y foco en todas las rutas. [Informe frontend](SPRINT4_FRONTEND_OPTIMIZATION.md). |
 | RNF-011 | Integración · PB-06 | DB-01 datos conservados tras reiniciar la aplicación | DB-02 MongoDB indisponible produce el resultado de salud acordado | IMPLEMENTADO Y VERIFICADO | MongoDB real y lectura del fixture tras recrear la aplicación comprobados. |
 | RNF-012 | Contrato · PB-11 | HTTP-03 YAML, referencias y respuestas conformes | HTTP-04 el validador detecta estado, tipo o campo fuera de contrato | IMPLEMENTADO Y VERIFICADO | El contrato no cambió. La suite HTTP ejercitó las 29 operaciones y verificó el esquema de éxito. Se comprobó UTF-8 estricto y declaración de 413 en las 13 rutas con JSON. |
 | RNF-013 | Producto, privacidad y legal · PB-11 / PB-20 | PRIV-03 consentimiento registrable y evidencia de proceso para titulares | PRIV-04 ausencia de consentimiento o exposición no autorizada | PARCIAL | Consentimiento, proyección de direcciones, límites de acceso y logs probados. Inventario técnico documentado. Falta aprobación operativa y jurídica de aviso, retención, atención de titulares y transferencias. |

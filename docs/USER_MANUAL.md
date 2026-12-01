@@ -23,7 +23,7 @@ FixGo es una plataforma web responsive para conectar clientes en Colombia con t�
 - Evidencia de navegador: [Escritorio 1440 px](qa/visual-evidence/03-public-tech-profile-1440.png) · [Móvil 360 px](qa/visual-evidence/03-public-tech-profile-360.png).
 
 ### 1.4 Registro e Inicio de Sesión (`/register`, `/login`)
-- **Registro (`/register`)**: solo admite cuentas **Cliente** o **Técnico especialista** (no existe registro público de administradores). Exige contraseña segura (mínimo 8 caracteres y máximo 72 bytes UTF-8) y aceptación expresa de la Política de Tratamiento de Datos (**Ley 1581 de 2012**).
+- **Registro (`/register`)** admite cuentas **Cliente** o **Técnico especialista**. La contraseña debe tener al menos 12 caracteres y como máximo 72 bytes UTF-8. El registro exige aceptación expresa de la política de tratamiento de datos.
 - **Inicio de sesión (`/login`)**: autentica mediante cookie `HttpOnly` revocable en el servidor (sin botones sociales) y redirige automáticamente al panel del rol correspondiente.
 - Evidencias: [Login 1440 px](qa/visual-evidence/04-public-login-1440.png) · [Login 360 px](qa/visual-evidence/04-public-login-360.png) · [Registro 1440 px](qa/visual-evidence/05-public-register-1440.png) · [Registro 360 px](qa/visual-evidence/05-public-register-360.png).
 
@@ -39,7 +39,7 @@ FixGo es una plataforma web responsive para conectar clientes en Colombia con t�
    - **Paso 1 (Selección manual)**: elige manualmente categoría activa, servicio compatible y describe el problema (10 a 1000 caracteres).
    - **Paso 2 (Ubicación privada)**: selecciona departamento y municipio DIVIPOLA e ingresa la dirección exacta (5 a 200 caracteres). **Tu dirección exacta solo se revela al técnico cuando acepte la solicitud.**
    - **Paso 3 (Técnico)**: selecciona un técnico disponible compatible con la categoría y ubicación.
-   - **Paso 4 (Confirmación e idempotencia)**: el formulario adjunta una clave única `Idempotency-Key` por intento de envío para evitar duplicados ante fallos de red; si la respuesta es incierta, muestra el acceso directo a tu historial antes de reenviar.
+   - **Paso 4 (Confirmación)**. Si FixGo no puede confirmar el envío, abre **Consultar historial** y comprueba si la solicitud aparece antes de iniciar otra. El API protege los reintentos que reutilizan la misma clave y el mismo contenido durante 24 horas.
    - Evidencia: [Nueva solicitud 1440 px](qa/visual-evidence/09-client-new-request-1440.png) · [Móvil 360 px](qa/visual-evidence/09-client-new-request-360.png).
 4. **Historial (`/client/requests`) y Detalle (`/client/requests/:id`)**:
    - Filtra tus órdenes por estado (*Pendiente*, *Aceptada*, *En progreso*, *Finalizada*, *Cancelada*, *Rechazada*).

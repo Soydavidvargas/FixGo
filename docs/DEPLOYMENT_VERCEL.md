@@ -1,6 +1,6 @@
 # Guía de Despliegue Frontend en Vercel y Proxy HTTPS — FixGo
 
-Esta guía complementa el [Manual técnico y preparación de despliegue](SPRINT4_RELEASE_RUNBOOK.md) y define la configuración aprobada para publicar el frontend SPA desde el monorepo sin exponer secretos ni romper las cookies de sesión `HttpOnly`.
+Esta guía complementa el [manual técnico](SPRINT4_RELEASE_RUNBOOK.md). Describe la configuración que debe verificarse en staging autorizado para el frontend SPA y las cookies de sesión `HttpOnly`. [Reescrituras de Vercel](https://vercel.com/docs/routing/rewrites)
 
 ---
 
@@ -34,7 +34,7 @@ En [vercel.json](../vercel.json) (raíz del repositorio):
 ## 3. Reglas de Reescritura, Recarga SPA y Seguridad
 
 1. **Orden estricto en `rewrites` de `vercel.json`**:
-   - **Primero**: `/api/:path*` → `https://<servicio-render>.onrender.com/api/:path*` (antes de publicar, sustituir `https://fixgo-api.onrender.com` por el dominio HTTPS autorizado del servicio Render).
+   - **Primero**: `/api/:path*` se reenvía a Render. Sustituye `https://replace-with-authorized-render.invalid` por el origen HTTPS del servicio autorizado antes del ensayo en staging.
    - **Segundo**: `/((?!api/).*)` → `/index.html` para permitir recarga directa (`F5`) en rutas internas (`/client/requests`, `/technician/profile`, `/admin/users`, etc.) sin recibir `404` ni capturar rutas `/api/*`.
 2. **Caché y cabeceras HTTP**:
    - `/api/(.*)` declara `Cache-Control: no-store, max-age=0` para impedir almacenamiento en caché compartida de sesiones o respuestas privadas.
