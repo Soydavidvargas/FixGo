@@ -30,12 +30,8 @@ export const createRequestSchema = z.object({
     .trim()
     .min(10, 'Describe el problema con al menos 10 caracteres')
     .max(1000, 'La descripción no puede superar 1000 caracteres'),
-  departmentCode: z
-    .string()
-    .regex(/^[0-9]{2}$/, 'Selecciona un departamento DIVIPOLA válido'),
-  municipalityCode: z
-    .string()
-    .regex(/^[0-9]{5}$/, 'Selecciona un municipio DIVIPOLA válido'),
+  departmentCode: z.string().regex(/^[0-9]{2}$/, 'Selecciona un departamento DIVIPOLA válido'),
+  municipalityCode: z.string().regex(/^[0-9]{5}$/, 'Selecciona un municipio DIVIPOLA válido'),
   address: z
     .string()
     .trim()
@@ -51,11 +47,7 @@ export const reviewFormSchema = z.object({
     .int()
     .min(1, 'Selecciona una calificación entre 1 y 5 estrellas')
     .max(5, 'La calificación máxima es 5 estrellas'),
-  comment: z
-    .string()
-    .trim()
-    .max(500, 'El comentario no puede superar 500 caracteres')
-    .optional(),
+  comment: z.string().trim().max(500, 'El comentario no puede superar 500 caracteres').optional(),
 });
 
 export type ReviewFormValues = z.infer<typeof reviewFormSchema>;
@@ -76,7 +68,7 @@ export interface ClientProfilePageProps {
   isSubmitting?: boolean;
   error?: ApiError | string | null;
   successMessage?: string | null;
-  onSubmit?: (values: ProfileUpdateFormValues) => Promise<void>;
+  onSubmit?: (values: ProfileUpdateFormValues) => Promise<void | boolean>;
   onRetry?: () => void;
 }
 
@@ -120,12 +112,14 @@ export interface ClientRequestDetailPageProps {
   service?: ServiceDto | null;
   technician?: TechnicianDto | null;
   review?: ReviewDto | null;
+  canCancel?: boolean;
+  canReview?: boolean;
   isLoading?: boolean;
   isCancelling?: boolean;
   isSubmittingReview?: boolean;
   error?: ApiError | string | null;
   actionError?: ApiError | string | null;
   onCancel?: (requestId: string) => Promise<void>;
-  onSubmitReview?: (requestId: string, values: ReviewFormValues) => Promise<void>;
+  onSubmitReview?: (requestId: string, values: ReviewFormValues) => Promise<void | boolean>;
   onRetry?: () => void;
 }

@@ -4,12 +4,20 @@ import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
-import { ClientDashboardPage } from '@/pages/client/ClientDashboardPage';
-import { ClientProfilePage } from '@/pages/client/ClientProfilePage';
-import { ClientRequestDetailPage } from '@/pages/client/ClientRequestDetailPage';
-import { ClientRequestsPage } from '@/pages/client/ClientRequestsPage';
-import { NewRequestPage } from '@/pages/client/NewRequestPage';
-import { LandingRoute, LoginRoute, RegisterRoute, ServicesRoute, TechnicianRoute } from './publicRoutes';
+import {
+  ClientDashboardRoute,
+  ClientDetailRoute,
+  ClientHistoryRoute,
+  ClientNewRequestRoute,
+  ClientProfileRoute,
+} from './clientRoutes';
+import {
+  LandingRoute,
+  LoginRoute,
+  RegisterRoute,
+  ServicesRoute,
+  TechnicianRoute,
+} from './publicRoutes';
 
 export function AppRouter() {
   return (
@@ -27,11 +35,11 @@ export function AppRouter() {
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleRoute allowedRoles={['CLIENT']} />}>
           <Route element={<DashboardLayout role="CLIENT" />}>
-            <Route path="/client" element={<ClientDashboardPage />} />
-            <Route path="/client/profile" element={<ClientProfilePage />} />
-            <Route path="/client/requests" element={<ClientRequestsPage />} />
-            <Route path="/client/requests/new" element={<NewRequestPage />} />
-            <Route path="/client/requests/:id" element={<ClientRequestDetailPage />} />
+            <Route path="/client" element={<ClientDashboardRoute />} />
+            <Route path="/client/profile" element={<ClientProfileRoute />} />
+            <Route path="/client/requests" element={<ClientHistoryRoute />} />
+            <Route path="/client/requests/new" element={<ClientNewRequestRoute />} />
+            <Route path="/client/requests/:id" element={<ClientDetailRoute />} />
           </Route>
         </Route>
 

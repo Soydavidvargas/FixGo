@@ -15,13 +15,7 @@ import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { LoadingState } from '@/components/domain/LoadingState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
@@ -54,12 +48,11 @@ export function NewRequestPage({
   const initialCategoryId = searchParams.get('categoryId') ?? '';
   const initialServiceId = searchParams.get('serviceId') ?? '';
   const initialTechnicianId = searchParams.get('technicianId') ?? '';
-  const initialDescription = searchParams.get('q') ?? '';
 
   const [categoryIdState, setCategoryId] = useState(initialCategoryId);
   const [serviceId, setServiceId] = useState(initialServiceId);
   const [technicianId, setTechnicianId] = useState(initialTechnicianId);
-  const [description, setDescription] = useState(initialDescription);
+  const [description, setDescription] = useState('');
   const [departmentCode, setDepartmentCode] = useState('');
   const [municipalityCode, setMunicipalityCode] = useState('');
   const [address, setAddress] = useState('');
@@ -377,6 +370,7 @@ export function NewRequestPage({
             <CardContent className="space-y-4">
               <DivipolaSelector
                 idPrefix="new-request"
+                resetMunicipalityOnDepartmentChange={false}
                 allowEmpty={false}
                 required
                 departmentCode={departmentCode}
@@ -385,6 +379,8 @@ export function NewRequestPage({
                 municipalityError={fieldErrors.municipalityCode}
                 onDepartmentChange={(nextDept) => {
                   setDepartmentCode(nextDept);
+                  setMunicipalityCode('');
+                  setTechnicianId('');
                   clearError('departmentCode');
                   emitFilterUpdate({
                     categoryId,
@@ -394,6 +390,7 @@ export function NewRequestPage({
                 }}
                 onMunicipalityChange={(nextMuni) => {
                   setMunicipalityCode(nextMuni);
+                  setTechnicianId('');
                   clearError('municipalityCode');
                   emitFilterUpdate({
                     categoryId,
@@ -454,7 +451,11 @@ export function NewRequestPage({
                   description="Prueba cambiando de municipio o explorando otra categoría para ver especialistas compatibles."
                 />
               ) : (
-                <div role="radiogroup" aria-label="Técnicos disponibles" className="grid gap-3 md:grid-cols-2">
+                <div
+                  role="radiogroup"
+                  aria-label="Técnicos disponibles"
+                  className="grid gap-3 md:grid-cols-2"
+                >
                   {filteredTechnicians.map((tech) => {
                     const selected = technicianId === tech.id;
                     const deptLabel = tech.departmentCode
@@ -463,7 +464,10 @@ export function NewRequestPage({
                     const muniLabel = tech.municipalityCode
                       ? getMunicipalityName(tech.municipalityCode)
                       : '';
-                    const loc = muniLabel && muniLabel !== deptLabel ? `${muniLabel}, ${deptLabel}` : deptLabel;
+                    const loc =
+                      muniLabel && muniLabel !== deptLabel
+                        ? `${muniLabel}, ${deptLabel}`
+                        : deptLabel;
 
                     return (
                       <div
@@ -484,7 +488,9 @@ export function NewRequestPage({
                           </div>
                           <p className="text-xs text-on-surface-variant">{loc}</p>
                           {tech.bio ? (
-                            <p className="line-clamp-2 text-xs text-on-surface-variant">{tech.bio}</p>
+                            <p className="line-clamp-2 text-xs text-on-surface-variant">
+                              {tech.bio}
+                            </p>
                           ) : null}
                         </div>
 
@@ -536,7 +542,8 @@ export function NewRequestPage({
                 <div>
                   <dt className="font-semibold text-on-surface-variant">Categoría / Servicio</dt>
                   <dd className="mt-0.5 text-sm font-medium text-on-surface">
-                    {chosenCategory?.name ?? 'Sin categoría'} · {chosenService?.name ?? 'Sin servicio'}
+                    {chosenCategory?.name ?? 'Sin categoría'} ·{' '}
+                    {chosenService?.name ?? 'Sin servicio'}
                   </dd>
                 </div>
                 <div>

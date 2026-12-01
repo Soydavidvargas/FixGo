@@ -9,19 +9,10 @@ import { RatingStars } from '@/components/domain/RatingStars';
 import { RequestStatusBadge } from '@/components/domain/RequestStatusBadge';
 import { RequestStatusTimeline } from '@/components/domain/RequestStatusTimeline';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  reviewFormSchema,
-  type ClientRequestDetailPageProps,
-} from '@/contracts/client.contract';
+import { reviewFormSchema, type ClientRequestDetailPageProps } from '@/contracts/client.contract';
 import { getDepartmentName, getMunicipalityName } from '@/lib/divipola';
 import { cn } from '@/lib/utils';
 
@@ -30,6 +21,8 @@ export function ClientRequestDetailPage({
   service = null,
   technician = null,
   review = null,
+  canCancel: allowCancel,
+  canReview: allowReview,
   isLoading = false,
   isCancelling = false,
   isSubmittingReview = false,
@@ -77,8 +70,8 @@ export function ClientRequestDetailPage({
     );
   }
 
-  const canCancel = request.status === 'PENDING' || request.status === 'ACCEPTED';
-  const canReview = request.status === 'COMPLETED' && !review && !reviewSaved;
+  const canCancel = allowCancel ?? (request.status === 'PENDING' || request.status === 'ACCEPTED');
+  const canReview = (allowReview ?? request.status === 'COMPLETED') && !review && !reviewSaved;
   const deptName = getDepartmentName(request.location.departmentCode);
   const muniName = getMunicipalityName(request.location.municipalityCode);
 
@@ -102,7 +95,7 @@ export function ClientRequestDetailPage({
 
     setReviewError(null);
     if (onSubmitReview) {
-      await onSubmitReview(request.id, parsed.data);
+      if ((await onSubmitReview(request.id, parsed.data)) === false) return;
       setReviewSaved(true);
     }
   };
@@ -126,7 +119,9 @@ export function ClientRequestDetailPage({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <RequestStatusBadge status={request.status} />
             <span className="text-xs text-on-surface-variant tabular-nums">
-              Creada el {new Date(request.createdAt).toLocaleDateString('es-CO')}
+              {request.createdAt
+                ? `Creada el ${new Date(request.createdAt).toLocaleDateString('es-CO')}`
+                : 'Fecha de creación sin informar'}
             </span>
           </div>
           <CardTitle className="text-2xl">
@@ -270,9 +265,7 @@ export function ClientRequestDetailPage({
                 />
               </div>
 
-              {reviewError ? (
-                <p className="text-xs font-medium text-error">{reviewError}</p>
-              ) : null}
+              {reviewError ? <p className="text-xs font-medium text-error">{reviewError}</p> : null}
 
               <Button type="submit" disabled={isSubmittingReview}>
                 {isSubmittingReview ? 'Enviando calificación...' : 'Enviar calificación'}
