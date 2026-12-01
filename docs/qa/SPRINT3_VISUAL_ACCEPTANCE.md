@@ -1,7 +1,7 @@
 # Informe de Auditoría Visual, Responsive y Accesibilidad — Sprint 3 (`SPRINT3_VISUAL_ACCEPTANCE`)
 
 - **Fecha**: 2026-12-01
-- **Rama auditada**: `sprint3/frontend-ui` (sincronizada `--ff-only` sobre `sprint3/frontend-integration@658cfb9`, que integra la base `develop@dde440b` y las vistas conectadas por Codex)
+- **Rama auditada**: `sprint3/frontend-ui` (sincronizada con `develop@4a36371` / código funcional `5f63bc4`, preservando la integración de `sprint3/frontend-integration@658cfb9` y los ajustes visuales `659ad4f`)
 - **Referencia de diseño**: `docs/DESIGN.md` y catálogo oficial de 26 mockups `docs/FixGo_Mockups_v2.0.pdf` (`FXG-UX-001`)
 - **Entorno de auditoría en vivo**: Chrome headless vía CDP conectado al build real (`frontend/dist` + `backend/dist/app.js`), MongoDB efímero local (`127.0.0.1:27017`) y `GEMINI_ENABLED=false` (cero solicitudes externas).
 - **Dictamen visual**: **ACEPTADO PARA REVISIÓN E INTEGRACIÓN POR CODEX** (sujeto a las acotaciones de accesibilidad con lector de pantalla indicadas en la sección 4).
