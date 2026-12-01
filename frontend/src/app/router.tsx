@@ -4,72 +4,22 @@ import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { LandingPage } from '@/pages/public/LandingPage';
+import { LoginPage } from '@/pages/public/LoginPage';
+import { RegisterPage } from '@/pages/public/RegisterPage';
+import { ServicesCatalogPage } from '@/pages/public/ServicesCatalogPage';
+import { TechnicianPublicProfilePage } from '@/pages/public/TechnicianPublicProfilePage';
 
 export function AppRouter() {
   return (
     <Routes>
       {/* Public & Auth routes (TRD §07) */}
       <Route element={<PublicLayout />}>
-        <Route
-          path="/"
-          element={
-            <PlaceholderPage
-              title="Tu hogar, en buenas manos"
-              description="Encuentra técnicos verificados en electricidad, plomería y mantenimiento en Colombia."
-              phaseLabel="Fase 2 · Público"
-              routePath="/"
-              stitchRef="26 / 11"
-            />
-          }
-        />
-        <Route
-          path="/login"
-          element={
-            <PlaceholderPage
-              title="Iniciar sesión"
-              description="Accede con tu correo electrónico y contraseña."
-              phaseLabel="Fase 2 · Autenticación"
-              routePath="/login"
-              stitchRef="09 / 10"
-            />
-          }
-        />
-        <Route
-          path="/register"
-          element={
-            <PlaceholderPage
-              title="Crear cuenta en FixGo"
-              description="Regístrate como Cliente o Técnico especialista."
-              phaseLabel="Fase 2 · Autenticación"
-              routePath="/register"
-              stitchRef="15 / 16"
-            />
-          }
-        />
-        <Route
-          path="/services"
-          element={
-            <PlaceholderPage
-              title="Servicios y técnicos disponibles"
-              description="Explora categorías activas y filtra especialistas por departamento y municipio DIVIPOLA."
-              phaseLabel="Fase 2 · Catálogo"
-              routePath="/services"
-              stitchRef="11 / 25"
-            />
-          }
-        />
-        <Route
-          path="/technicians/:id"
-          element={
-            <PlaceholderPage
-              title="Perfil público del técnico"
-              description="Consulta especialidades activas, cobertura y calificaciones de clientes."
-              phaseLabel="Fase 2 · Catálogo"
-              routePath="/technicians/:id"
-              stitchRef="14"
-            />
-          }
-        />
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/services" element={<ServicesCatalogPage />} />
+        <Route path="/technicians/:id" element={<TechnicianPublicProfilePage />} />
       </Route>
 
       {/* Client routes (TRD §07) */}
