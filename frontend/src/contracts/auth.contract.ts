@@ -1,11 +1,12 @@
 import { createContext, useContext } from 'react';
-import type { AuthUser } from './types';
+import type { ApiError, AuthUser } from './types';
 
-export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated';
+export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'error';
 
 export interface AuthContextValue {
   status: AuthStatus;
   user: AuthUser | null;
+  error?: ApiError | string | null;
   refreshSession: () => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -13,6 +14,7 @@ export interface AuthContextValue {
 export const DEFAULT_AUTH_VALUE: AuthContextValue = {
   status: 'unauthenticated',
   user: null,
+  error: null,
   refreshSession: async () => undefined,
   logout: async () => undefined,
 };

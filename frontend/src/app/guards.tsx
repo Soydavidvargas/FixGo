@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { LoadingState } from '@/components/domain/LoadingState';
 import { useAuth } from '@/contracts/auth.contract';
 import type { UserRole } from '@/contracts/types';
@@ -14,13 +15,25 @@ export interface ProtectedRouteProps {
  * Backend remains authoritative for 401/403 enforcement.
  */
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { status, user } = useAuth();
+  const { status, user, error, refreshSession } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <LoadingState label="Verificando sesión..." rows={2} />
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <ErrorBanner
+          title="No pudimos verificar tu sesión"
+          error={error ?? 'Error temporal al comprobar tu sesión.'}
+          onRetry={() => void refreshSession()}
+        />
       </div>
     );
   }
@@ -41,13 +54,25 @@ export interface RoleRouteProps {
  * UX-only role guard redirecting mismatched roles to their respective home dashboard.
  */
 export function RoleRoute({ allowedRoles, children }: RoleRouteProps) {
-  const { status, user } = useAuth();
+  const { status, user, error, refreshSession } = useAuth();
   const location = useLocation();
 
   if (status === 'loading') {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
         <LoadingState label="Verificando permisos..." rows={2} />
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <ErrorBanner
+          title="No pudimos verificar tus permisos"
+          error={error ?? 'Error temporal al comprobar tu sesión.'}
+          onRetry={() => void refreshSession()}
+        />
       </div>
     );
   }

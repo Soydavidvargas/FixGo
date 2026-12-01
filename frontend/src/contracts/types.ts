@@ -34,18 +34,18 @@ export interface ServiceDto {
   active: boolean;
 }
 
-export interface TechnicianPublicDto {
-  userId: string;
+export interface TechnicianDto {
+  id: string;
   name: string;
-  specialtyIds: string[];
-  departmentCode: string;
-  municipalityCode: string;
-  available: boolean;
-  bio: string;
-  experienceYears: number;
-  ratingAverage: number;
-  reviewCount: number;
+  specialtyIds?: string[];
+  departmentCode?: string;
+  municipalityCode?: string;
+  available?: boolean;
+  bio?: string;
+  experienceYears?: number;
 }
+
+export type TechnicianPublicDto = TechnicianDto;
 
 export interface TechnicianProfileDto {
   userId: string;
