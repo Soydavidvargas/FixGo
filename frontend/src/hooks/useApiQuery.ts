@@ -16,13 +16,15 @@ export function useApiQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
 
   useEffect(() => {
     const controller = new AbortController();
-    void load(controller.signal).then(
-      (data) => {
+    void Promise.resolve()
+      .then(async () => {
+        if (controller.signal.aborted) return;
+        const data = await load(controller.signal);
         if (!controller.signal.aborted) {
           setResult({ load, revision, state: { status: 'ready', data, error: null } });
         }
-      },
-      (error: unknown) => {
+      })
+      .catch((error: unknown) => {
         if (!controller.signal.aborted) {
           setResult({
             load,
@@ -30,8 +32,7 @@ export function useApiQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
             state: { status: 'error', data: null, error: errorMessage(error) },
           });
         }
-      },
-    );
+      });
     return () => controller.abort();
   }, [load, revision]);
 

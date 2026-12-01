@@ -3,7 +3,7 @@ import type { LoginFormValues, RegisterInput } from '@/contracts/public.contract
 import type { AuthUser } from '@/contracts/types';
 import { apiClient, type ApiClient } from '@/lib/apiClient';
 
-const userSchema: z.ZodType<AuthUser> = z.object({
+export const userSchema: z.ZodType<AuthUser> = z.object({
   id: z.string(),
   name: z.string(),
   email: z.string().optional(),

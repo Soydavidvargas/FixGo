@@ -69,12 +69,12 @@ export interface ServiceRequestDto {
   clientId: string;
   technicianId: string;
   serviceId: string;
-  description: string;
+  description?: string;
   location: RequestLocationDto;
   status: RequestStatus;
   statusHistory: RequestStatusHistoryItem[];
-  createdAt: string;
-  updatedAt: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ReviewDto {
@@ -92,8 +92,8 @@ export interface RecommendationResultDto {
 }
 
 export interface AdminMetricsDto {
-  activeUsers: number;
-  technicians: number;
-  pendingRequests: number;
-  completedRequests: number;
+  activeUsers?: number;
+  technicians?: number;
+  pendingRequests?: number;
+  completedRequests?: number;
 }

@@ -81,6 +81,8 @@ export function createApiClient(baseUrl: string, send: typeof fetch = (...args) 
 
     async request<T>(path: `/${string}`, options: RequestOptions<T>): Promise<T> {
       const issued = generation;
+      const stale = () =>
+        options.signal?.aborted || (options.session === 'protected' && issued !== generation);
       const query = new URLSearchParams();
       for (const [key, value] of Object.entries(options.query ?? {})) {
         if (value !== undefined && value !== '') query.set(key, String(value));
@@ -102,7 +104,7 @@ export function createApiClient(baseUrl: string, send: typeof fetch = (...args) 
         throw transportFailure(error, options.signal);
       }
 
-      if (options.signal?.aborted) throw new ApiFailure('aborted');
+      if (stale()) throw new ApiFailure('aborted');
       if (!response.ok) {
         if (response.status === 401 && options.session === 'protected' && issued === generation) {
           generation++;
@@ -113,10 +115,10 @@ export function createApiClient(baseUrl: string, send: typeof fetch = (...args) 
       }
       try {
         const payload: unknown = response.status === 204 ? undefined : await response.json();
-        if (options.signal?.aborted) throw new ApiFailure('aborted');
+        if (stale()) throw new ApiFailure('aborted');
         return options.decode(payload);
       } catch (error) {
-        if (options.signal?.aborted || error instanceof ApiFailure) throw new ApiFailure('aborted');
+        if (stale() || error instanceof ApiFailure) throw new ApiFailure('aborted');
         throw new ApiFailure('invalid-response', response.status);
       }
     },
