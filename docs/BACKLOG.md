@@ -12,16 +12,16 @@ Actualizado tras la revisión independiente del candidato integrado en `develop`
 
 ---
 
-## Sprint 2 — Backend, Persistencia y Lógica de Negocio (`CIERRE PENDIENTE`)
+## Sprint 2 — Backend, Persistencia y Lógica de Negocio (`ACEPTACIÓN CONDICIONAL RECOMENDADA`)
 
 | ID | Alcance / Requisitos | Estado | Evidencia / Condición |
 |---|---|---|---|
 | `PB-06` | Infraestructura Express/TS, MongoDB, logs, `Error` OpenAPI, salud y seed (`RNF-009`, `RNF-011`, `RNF-014`, `RNF-015`) | **COMPLETADO Y VERIFICADO** | Persistencia real MongoDB probada tras reconexión; seed idempotente (3 categorías, 12 servicios). |
 | `PB-07` | Autenticación JWT HttpOnly, sesiones revocables, bcrypt, roles, consentimiento y rate limit (`RF-001..RF-003`, `RF-023`, `RNF-001`, `RNF-003`, `RNF-004`, `RN-001..RN-003`, `RN-015`) | **COMPLETADO Y VERIFICADO** | Registro normalizado, bloqueo de alta `ADMIN`, revocación por `jti` y usuario inactivo. |
 | `PB-08` | Perfiles, catálogo activo y búsqueda por DIVIPOLA (`RF-004..RF-009`, `RN-014`) | **COMPLETADO Y VERIFICADO** | Catálogo oficial DANE DIVIPOLA de `1.122` municipios (`33` departamentos) en `divipola.data.ts`. |
-| `PB-09` + API `PB-17` + Admin | Solicitudes, máquina de estados atómica, privacidad de dirección, reseñas y administración (`RF-013..RF-022`, `RF-024`, `RN-004..RN-010`, `RN-012`, `RN-013`, `SEC-07`) | **PARCIAL** | Los flujos funcionales pasaron la suite. Queda abierta la protección del último administrador cuando una escritura administrativa obsoleta coincide con cambios de estado. |
+| `PB-09` + API `PB-17` + Admin | Solicitudes, máquina de estados atómica, privacidad de dirección, reseñas y administración (`RF-013..RF-022`, `RF-024`, `RN-004..RN-010`, `RN-012`, `RN-013`, `SEC-07`) | **COMPLETADO Y VERIFICADO** | MongoDB rechaza escrituras administrativas obsoletas y conserva al último administrador activo. |
 | `PB-10` | Endpoint `POST /api/v1/recommendations`, minimización PII, timeout 15 s y modo manual (`RF-010`, `RNF-008`, `GEMINI_ENABLED=false`) | **COMPLETADO EN MODO MANUAL / PARCIAL EN IA REAL** | Opera sin clave API (`GEMINI_ENABLED=false`, `0` llamadas externas) con `gemini.provider.ts` conservado. `RF-011` (piloto real) pendiente de clave y cuota del propietario. |
-| `PB-11` | Validación integral de contrato `openapi.yaml` UTF-8 (`29` operaciones, `13` rutas `413`), pruebas y seguridad (`RNF-012`, `SEC-05`, `SEC-09`, `OAS-15`) | **COMPLETADO Y VERIFICADO** | `17` archivos / `109` pruebas aprobadas en MongoDB aislado; Swagger deshabilitado por defecto en producción. |
+| `PB-11` | Validación integral de contrato `openapi.yaml` UTF-8 (`29` operaciones, `13` rutas `413`), pruebas y seguridad (`RNF-012`, `SEC-05`, `SEC-09`, `OAS-15`) | **COMPLETADO Y VERIFICADO** | 113 pruebas aprobadas en 18 archivos con MongoDB aislado. Swagger está deshabilitado por defecto en producción. |
 
 ### Dependencias externas que condicionan el cierre definitivo de IA y seguridad operativa
 - **`RNF-005` / `SEC-08` (`BLOQUEADO`)**: pendiente que el Product Owner confirme la revocación de la clave expuesta anteriormente e inyecte una nueva clave privada Gemini en entorno controlado.

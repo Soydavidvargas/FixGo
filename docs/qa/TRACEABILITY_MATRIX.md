@@ -1,6 +1,6 @@
 # Matriz de trazabilidad del Sprint 2
 
-Revisión independiente de `develop@65619aa` · SRS v1.0, pp. 3–8 y 10 · De `54` requisitos, `44` se verificaron, `6` están parciales, `3` pendientes y `1` bloqueado. `RF-021` sigue parcial por `SEC-07`. [Backlog](../BACKLOG.md) · [Dictamen](SPRINT2_FINAL_ACCEPTANCE.md).
+Revisión independiente de `develop@f6d6b7a` · SRS v1.0, pp. 3–8 y 10 · De `54` requisitos, `45` se verificaron, `5` están parciales, `3` pendientes y `1` bloqueado. `RF-021` se verificó tras corregir `SEC-07`. [Backlog](../BACKLOG.md) · [Dictamen](SPRINT2_FINAL_ACCEPTANCE.md).
 
 ## Requisitos funcionales
 
@@ -26,7 +26,7 @@ Revisión independiente de `develop@65619aa` · SRS v1.0, pp. 3–8 y 10 · De `
 | RF-018 / HU-13 | PB-17 · POST /requests/{id}/review | REVIEW-01 titular califica COMPLETED | REVIEW-02 duplicado, estado incorrecto, tercero y rating inválido | IMPLEMENTADO Y VERIFICADO | Creación en COMPLETED y rechazo de duplicado o estado incorrecto. |
 | RF-019 / HU-13 | PB-17 · GET /technicians/{id}/reviews | REVIEW-03 lista pública del técnico | REVIEW-04 recurso inexistente y ausencia de identificadores privados | IMPLEMENTADO Y VERIFICADO | Listado público de reseñas con respuesta conforme al esquema vigente. |
 | RF-020 / HU-14 | TRD Sprint 3 · /admin/categories y /admin/services | ADMIN-01 ADMIN crea, edita y desactiva | ADMIN-02 rol no autorizado, slug duplicado, referencia inválida y no eliminación | IMPLEMENTADO Y VERIFICADO | Listar, crear, editar y desactivar categorías y servicios de forma autorizada. |
-| RF-021 / HU-15 | TRD Sprint 3 · GET /admin/users y PATCH /admin/users/{id}/active | ADMIN-03 ADMIN consulta y cambia estado permitido | ADMIN-04 deniega rol ajeno, último ADMIN y operación con sesión de cuenta desactivada | PARCIAL | Las pruebas existentes pasan. La revisión de código detectó escrituras sin condición atómica de vigencia en la desactivación de una cuenta leída como inactiva y en la activación. Falta corregir `SEC-07` y verificar ambos casos con MongoDB. |
+| RF-021 / HU-15 | TRD Sprint 3 · GET /admin/users y PATCH /admin/users/{id}/active | ADMIN-03 ADMIN consulta y cambia estado permitido | ADMIN-04 deniega rol ajeno, último ADMIN y operación con sesión de cuenta desactivada | IMPLEMENTADO Y VERIFICADO | `a923701` condiciona el cambio de estado a la versión vigente. Las dos regresiones independientes en `f6d6b7a` y las pruebas de concurrencia, sesiones y autorización pasaron en MongoDB aislado. |
 | RF-022 / HU-16 | TRD Sprint 3 · GET /admin/metrics y GET /admin/requests | ADMIN-05 devuelve métricas y supervisión según fixtures | ADMIN-06 rol ajeno y filtros inválidos según reglas aprobadas | IMPLEMENTADO Y VERIFICADO | Métricas de fixtures y supervisión de solicitudes probadas con rol ADMIN. |
 | RF-023 / HU-02 | PB-07 · POST /auth/logout | AUTH-07 204 sin cuerpo, cookie expirada y jti revocado | AUTH-08 reuso de la sesión de fixture da 401 | IMPLEMENTADO Y VERIFICADO | Logout 204 y rechazo al reutilizar la cookie revocada. |
 | RF-024 / HU-09 | PB-09 · GET /requests/{id} y supervisión ADMIN | STATE-07 orden, actor y fecha de cada transición | STATE-08 una única entrada en una carrera y ninguna ante escritura rechazada | IMPLEMENTADO Y VERIFICADO | Historial con actor y fecha. La carrera de estados conserva la consistencia. |

@@ -1,6 +1,15 @@
 # Informe de Auditoría y Aceptación Final del Sprint 2
 
-## Dictamen independiente del 1 de diciembre de 2026
+## Verificación final de SEC-07 del 1 de diciembre de 2026
+
+**Se recomienda la aceptación condicional del Sprint 2 para el backend en modo manual.** El candidato `a923701` y las pruebas independientes quedaron integrados en `develop@f6d6b7a`. Ese árbol coincide con el verificado en QA.
+
+- Pasaron lint, typecheck, build y las 113 pruebas de 18 archivos en MongoDB aislado. Cobertura de líneas 87,44 %, ramas 82,61 %, funciones 95,58 % y sentencias 87,47 %.
+- `SEC-07` y `RF-021` verificados. Pasaron las dos regresiones de escrituras obsoletas, la protección del último administrador activo, la reconexión de MongoDB y los controles de autorización y sesión. La revisión acotada no encontró otros defectos críticos o altos del backend abiertos.
+- De los 54 requisitos, 45 se verificaron, 5 están parciales, 3 pendientes y 1 bloqueado. Gemini sigue deshabilitado. El Product Owner debe confirmar la revocación de la clave expuesta (`RNF-005` / `SEC-08`) y autorizar el piloto real después de configurar una clave privada y comprobar la cuota (`RF-011`).
+- El frontend queda para Sprint 3. Rendimiento y despliegue quedan para Sprint 4. El frontend sigue pendiente de inicio.
+
+## Dictamen independiente anterior a la corrección de SEC-07
 
 **Cierre pendiente.** El candidato `8a79716` ya está integrado en `develop@65619aa` desde `92b0bd3`. Se conservaron los commits de QA y la prueba de aceptación coincide con `8fa30fe`.
 

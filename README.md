@@ -7,8 +7,8 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 ## Estado actual del proyecto
 
 - **Sprint 1 (Especificación y diseño)**: Completado.
-- **Sprint 2 (Backend, persistencia y lógica de negocio)** integrado en `develop`, con cierre pendiente por `SEC-07`.
-  - `44` de `54` requisitos implementados y verificados. La revisión independiente confirmó DIVIPOLA, OpenAPI UTF-8 con `29` operaciones y `413`, y selección manual sin Gemini API.
+- **Sprint 2 (Backend, persistencia y lógica de negocio)** integrado en `develop`, con recomendación de aceptación condicional del backend en modo manual.
+  - `45` de `54` requisitos implementados y verificados. `SEC-07` se resolvió y se verificó con las pruebas de concurrencia y las dos regresiones independientes en MongoDB.
   - **IA / Gemini API (`GEMINI_ENABLED=false`)**: deshabilitada por defecto en esta entrega; la plataforma opera íntegramente mediante selección manual sin llamadas externas hasta que el propietario confirme la revocación de la clave anterior (`RNF-005` / `SEC-08`) y provea una clave privada válida con cuota autorizada (`RF-011`).
 - **Sprint 3 (Frontend React/Vite/TS)**: Trasladado y pendiente de inicio (`PB-12..PB-17`, incluyendo `RF-012`, `RN-011` y `RNF-006`).
 - **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: Pendiente (`PB-18..PB-20`, incluyendo `RNF-002`, `RNF-007`, `RNF-010` y `RNF-013`).
