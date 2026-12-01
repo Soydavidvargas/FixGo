@@ -145,7 +145,7 @@ try {
   }
 
   const address = 'Dirección ficticia QA 123';
-  async function createRequest(page) {
+  async function fillRequest(page) {
     await page.getByRole('button', { name: 'Electricidad E2E' }).click();
     await page.locator('#request-service').selectOption(service.id);
     await page.locator('#request-description').fill('Revisar una instalación eléctrica de prueba.');
@@ -153,6 +153,10 @@ try {
     await page.locator('#new-request-municipality').selectOption('05001');
     await page.locator('#request-address').fill(address);
     await page.getByRole('radio', { name: 'Seleccionar técnico' }).click();
+  }
+
+  async function createRequest(page) {
+    await fillRequest(page);
     await page.getByRole('button', { name: 'Confirmar solicitud' }).click();
     await page.getByText('Solicitud registrada correctamente').waitFor({ state: 'visible' });
     const detail = page.getByRole('link', { name: 'Ver detalle y seguimiento' });
@@ -163,7 +167,20 @@ try {
     return path;
   }
 
+  async function checkAt360(page) {
+    const previous = page.viewportSize();
+    await page.setViewportSize({ width: 360, height: 800 });
+    const dimensions = await page.evaluate(() => {
+      const root = globalThis.document.documentElement;
+      return { content: root.scrollWidth, viewport: root.clientWidth };
+    });
+    assert(dimensions.content <= dimensions.viewport, 'Desborde horizontal a 360 px');
+    if (previous) await page.setViewportSize(previous);
+  }
+
   const page = await signedIn(client.email, '/client/requests/new');
+  await page.getByRole('button', { name: 'Electricidad E2E' }).waitFor();
+  await checkAt360(page);
   await createRequest(page);
 
   await page.getByRole('button', { name: 'Cancelar solicitud' }).click();
@@ -181,6 +198,7 @@ try {
   const techPage = await signedIn(technician.email, '/technician/requests/' + id);
   const accept = techPage.getByRole('button', { name: 'Aceptar solicitud' });
   await accept.waitFor();
+  await checkAt360(techPage);
   assert.equal(await techPage.getByText(address, { exact: false }).count(), 0);
   await accept.click();
   await techPage.getByText(address, { exact: false }).waitFor({ state: 'visible' });
@@ -206,8 +224,37 @@ try {
     .waitFor({ state: 'visible' });
   assert.equal(await ReviewModel.countDocuments({ requestId: id }), 1);
 
+  await page.goto(origin + '/client/requests/new');
+  await fillRequest(page);
+  const beforeLoss = await RequestModel.countDocuments({ clientId: client.id });
+  let submittedBody;
+  await page.route(
+    '**/api/v1/requests',
+    async (route) => {
+      const response = await route.fetch();
+      assert.equal(response.status(), 201);
+      submittedBody = route.request().postDataJSON();
+      await route.abort('failed');
+    },
+    { times: 1 },
+  );
+  await page.getByRole('button', { name: 'Confirmar solicitud' }).click();
+  await page.getByText(/no pudimos confirmar si tu solicitud se guardó/i).waitFor();
+  assert(await page.getByRole('button', { name: 'Confirmar solicitud' }).isDisabled());
+  await page.getByRole('link', { name: 'Consultar historial' }).click();
+  await page.waitForURL('**/client/requests');
+  assert.equal(await RequestModel.countDocuments({ clientId: client.id }), beforeLoss + 1);
+  assert(submittedBody);
+  const replay = await page.request.post(origin + '/api/v1/requests', {
+    headers: { Origin: origin },
+    data: submittedBody,
+  });
+  assert.equal(replay.status(), 201);
+  assert.equal(await RequestModel.countDocuments({ clientId: client.id }), beforeLoss + 2);
+
   const adminPage = await signedIn(admin.email, '/admin');
   await adminPage.getByText('Usuarios activos', { exact: true }).waitFor({ state: 'visible' });
+  await checkAt360(adminPage);
   await adminPage.goto(origin + '/admin/users');
   const clientRow = adminPage.getByRole('row').filter({ hasText: client.email });
   await clientRow.getByRole('button', { name: 'Desactivar', exact: true }).click();
@@ -221,7 +268,7 @@ try {
 
   assert.equal(providerRequests.length, 0);
   console.log(
-    'E2E interno aprobado: selección manual, cancelación, ejecución, privacidad, reseña, métricas y revocación.',
+    'E2E aprobado: tres roles, 360 px, Gemini deshabilitado y respuesta perdida sin reenvío automático. El reenvío explícito crea otra solicitud.',
   );
 } finally {
   globalThis.fetch = fetchBeforeTest;

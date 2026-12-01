@@ -8,6 +8,7 @@ export type ActionFailure = {
   fields: Record<string, string>;
   status?: number;
   code?: string;
+  kind?: ApiFailure['kind'];
 };
 
 type ActionResult<T> = { ok: true; data: T } | ActionFailure;
@@ -25,8 +26,8 @@ function describeFailure(error: unknown): ActionFailure {
     ok: false,
     message: errorMessage(error),
     fields: {},
-    ...(error instanceof ApiFailure && error.status !== null
-      ? { status: error.status, code: error.detail?.code }
+    ...(error instanceof ApiFailure
+      ? { kind: error.kind, status: error.status ?? undefined, code: error.detail?.code }
       : {}),
   };
 }
