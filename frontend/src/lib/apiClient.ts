@@ -52,6 +52,7 @@ interface RequestOptions<T> {
   query?: Record<string, string | number | undefined>;
   signal?: AbortSignal;
   session?: 'protected';
+  idempotencyKey?: string;
   decode: (data: unknown) => T;
 }
 
@@ -90,6 +91,9 @@ export function createApiClient(baseUrl: string, send: typeof fetch = (...args) 
       const url = baseUrl + path + (query.size ? '?' + query.toString() : '');
       const headers = new Headers({ Accept: 'application/json' });
       if (options.body !== undefined) headers.set('Content-Type', 'application/json');
+      if (options.idempotencyKey !== undefined) {
+        headers.set('Idempotency-Key', options.idempotencyKey);
+      }
 
       let response: Response;
       try {

@@ -103,6 +103,23 @@ describe('Infrastructure integration', () => {
     expect(res.body.code).toBe('NOT_FOUND');
   });
 
+  it('prevents storage of API responses and excludes untrusted paths from HTTP logs', async () => {
+    const stream = new PassThrough();
+    const chunks: string[] = [];
+    stream.on('data', (chunk: Buffer) => chunks.push(chunk.toString()));
+    const logger = createLogger({ level: 'info', env: 'test', destination: stream });
+    const app = createApp({ env: testEnv, logger, checkDb: async () => true });
+    const healthy = await request(app).get('/api/v1/health').expect(200);
+    const missing = await request(app)
+      .get('/api/v1/qa-private-path?input=qa-private-query')
+      .expect(404);
+    expect(healthy.headers['cache-control']).toBe('no-store');
+    expect(missing.headers['cache-control']).toBe('no-store');
+    const logs = chunks.join('');
+    expect(logs).toContain(healthy.headers['x-request-id']);
+    expect(logs).not.toMatch(/qa-private-path|qa-private-query/);
+  });
+
   it('returns 400 INVALID_JSON on malformed JSON payload', async () => {
     const app = buildTestApp();
 

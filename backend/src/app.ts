@@ -52,14 +52,6 @@ export interface CreateAppOptions {
   configureBeforeErrorHandlers?: ((app: Express) => void) | undefined;
 }
 
-function stripQueryFromUrl(rawUrl: unknown): string {
-  if (typeof rawUrl !== 'string') {
-    return '/';
-  }
-  const qIdx = rawUrl.indexOf('?');
-  return qIdx >= 0 ? rawUrl.slice(0, qIdx) : rawUrl;
-}
-
 /**
  * Builds the Express application cleanly separated from HTTP server startup
  * so integration tests can exercise the full middleware and routing pipeline.
@@ -79,10 +71,7 @@ export function createApp(options: CreateAppOptions): Express {
     pinoHttp({
       logger,
       serializers: {
-        req: (req: { method?: string; url?: string }) => ({
-          method: req.method,
-          url: stripQueryFromUrl(req.url),
-        }),
+        req: (req: { method?: string }) => ({ method: req.method }),
       },
       genReqId: (req) =>
         'requestId' in req && typeof req.requestId === 'string' ? req.requestId : 'unknown',
@@ -94,6 +83,10 @@ export function createApp(options: CreateAppOptions): Express {
   );
 
   app.use(helmet());
+  app.use('/api/v1', (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  });
   app.use(
     cors({
       origin: options.env.APP_ORIGIN,

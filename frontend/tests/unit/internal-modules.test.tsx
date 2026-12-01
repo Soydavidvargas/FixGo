@@ -66,6 +66,7 @@ describe('reglas de los formularios y permisos de presentación internos', () =>
   });
 
   it('bloquea un doble envío en curso y no envía el formulario inválido', async () => {
+    const key = '9185953f-bc99-4c85-8952-36020028462e';
     let finish: ((value: Response) => void) | undefined;
     const send = vi.fn<typeof fetch>(async (input) => {
       if (input === '/api/v1/requests')
@@ -79,19 +80,21 @@ describe('reglas de los formularios y permisos de presentación internos', () =>
     await waitFor(() => expect(result.current.options.status).toBe('ready'));
 
     await act(async () => {
-      const invalid = await result.current.submit.run({ ...draft, description: '' });
+      const invalid = await result.current.submit.run({ ...draft, description: '' }, key);
       expect(invalid).toMatchObject({ ok: false, fields: { description: expect.any(String) } });
     });
     expect(send.mock.calls.filter(([path]) => path === '/api/v1/requests')).toHaveLength(0);
 
     await act(async () => {
-      const first = result.current.submit.run(draft);
-      const second = await result.current.submit.run(draft);
+      const first = result.current.submit.run(draft, key);
+      const second = await result.current.submit.run(draft, key);
       expect(second).toMatchObject({ ok: false, message: 'Ya hay un envío en curso.' });
       finish?.(Response.json(request, { status: 201 }));
       expect(await first).toMatchObject({ ok: true, data: { status: 'PENDING' } });
     });
     expect(send.mock.calls.filter(([path]) => path === '/api/v1/requests')).toHaveLength(1);
+    const outgoing = send.mock.calls.find(([path]) => path === '/api/v1/requests');
+    expect(new Headers(outgoing?.[1]?.headers).get('Idempotency-Key')).toBe(key);
     expect(result.current.submit.busy).toBe(false);
   });
 

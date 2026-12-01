@@ -960,17 +960,35 @@ paths:
   /requests:
     post:
       operationId: post_requests
-      summary: /requests
-      description: 'Acceso: CLIENT. '
+      summary: Crear una solicitud de servicio
+      description: >
+        Acceso CLIENT. Con Idempotency-Key, el mismo cliente puede recuperar durante
+        24 horas el cuerpo original de la respuesta 201, incluso si cambió el estado.
+        La primera creación exitosa fija el plazo. El servidor conserva las claves
+        vencidas asociadas al historial e impide reutilizarlas para crear otra solicitud.
+        Sin el encabezado cada envío se procesa como una nueva intención.
       x-roles:
       - CLIENT
       x-requirements:
       - RF-013
       security:
       - sessionCookie: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        description: >
+          Clave aleatoria de alta entropía por intención, como UUID v4.
+          Usa la misma clave y el mismo cuerpo para recuperar un resultado incierto.
+          Se comparan los ObjectId sin distinguir mayúsculas y los textos recortados según la validación.
+        schema:
+          type: string
+          minLength: 16
+          maxLength: 128
+          pattern: '^[A-Za-z0-9_-]{16,128}$'
       responses:
         '201':
-          description: Operación exitosa
+          description: Solicitud creada o respuesta original recuperada mediante la clave.
           content:
             application/json:
               schema:
@@ -1000,7 +1018,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '409':
-          description: Error controlado
+          description: Conflicto de negocio, IDEMPOTENCY_KEY_CONFLICT o IDEMPOTENCY_KEY_EXPIRED.
           content:
             application/json:
               schema:

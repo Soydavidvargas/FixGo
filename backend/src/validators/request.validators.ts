@@ -39,6 +39,11 @@ export const updateStatusSchema = z
   })
   .strict();
 
+export const idempotencyKeySchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{16,128}$/, 'Idempotency-Key debe contener de 16 a 128 caracteres válidos')
+  .optional();
+
 export const listRequestsQuerySchema = paginationQuerySchema.extend({
   status: z.enum(REQUEST_STATUSES).optional(),
 });

@@ -94,6 +94,9 @@ const requestSchema = new Schema(
       required: true,
       default: [],
     },
+    idempotencyKeyDigest: { type: String, select: false, immutable: true },
+    idempotencyFingerprint: { type: String, select: false, immutable: true },
+    idempotencyExpiresAt: { type: Date, select: false, immutable: true },
   },
   {
     timestamps: true,
@@ -103,6 +106,14 @@ const requestSchema = new Schema(
 
 requestSchema.index({ clientId: 1, createdAt: -1 });
 requestSchema.index({ technicianId: 1, status: 1 });
+requestSchema.index(
+  { clientId: 1, idempotencyKeyDigest: 1 },
+  {
+    name: 'unique_request_idempotency_per_client',
+    unique: true,
+    partialFilterExpression: { idempotencyKeyDigest: { $type: 'string' } },
+  },
+);
 
 export type RequestSchemaType = InferSchemaType<typeof requestSchema>;
 

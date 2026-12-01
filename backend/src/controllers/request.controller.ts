@@ -11,6 +11,7 @@ import type {
   ListRequestsQuery,
   UpdateStatusInput,
 } from '../validators/request.validators.js';
+import { idempotencyKeySchema } from '../validators/request.validators.js';
 
 export const requestController = {
   create: async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -19,7 +20,12 @@ export const requestController = {
         next(new UnauthorizedError());
         return;
       }
-      const created = await createServiceRequest(req.auth.userId, req.body as CreateRequestInput);
+      const key = idempotencyKeySchema.parse(req.get('Idempotency-Key'));
+      const created = await createServiceRequest(
+        req.auth.userId,
+        req.body as CreateRequestInput,
+        key,
+      );
       res.status(201).json(created);
     } catch (error) {
       next(error);

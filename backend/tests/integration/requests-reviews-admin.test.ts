@@ -143,6 +143,81 @@ describe.runIf(mongoUri !== null)(
       };
     }
 
+    it('stores one request for concurrent equivalent submissions and replays the original receipt', async () => {
+      const app = createApp({ env });
+      const ctx = await setupActorsAndCatalog(app);
+      const key = 'fixgo_qa_replay_key_012345';
+      const body = {
+        technicianId: ctx.techId,
+        serviceId: ctx.serviceId,
+        description: 'Fuga en el lavaplatos de prueba',
+        location: {
+          departmentCode: '11',
+          municipalityCode: '11001',
+          address: 'Dirección ficticia 101',
+        },
+      };
+      const create = (cookie: string, input = body, idempotencyKey = key) =>
+        request(app)
+          .post('/api/v1/requests')
+          .set('Cookie', cookie)
+          .set('Idempotency-Key', idempotencyKey)
+          .send(input);
+
+      const [first, concurrent] = await Promise.all([
+        create(ctx.clientCookie),
+        create(ctx.clientCookie, {
+          ...body,
+          description: '  ' + body.description + ' ',
+          serviceId: body.serviceId.toUpperCase(),
+        }),
+      ]);
+      expect(first.status).toBe(201);
+      expect(concurrent.status).toBe(201);
+      expect(concurrent.body).toEqual(first.body);
+      expect(await RequestModel.countDocuments({ clientId: ctx.clientId })).toBe(1);
+      expect(Object.keys(first.body).sort()).toEqual([
+        'clientId',
+        'createdAt',
+        'description',
+        'id',
+        'location',
+        'serviceId',
+        'status',
+        'statusHistory',
+        'technicianId',
+        'updatedAt',
+      ]);
+
+      await request(app)
+        .patch(`/api/v1/requests/${first.body.id}/status`)
+        .set('Cookie', ctx.techCookie)
+        .send({ status: 'ACCEPTED' })
+        .expect(200);
+      await ServiceModel.updateOne({ _id: ctx.serviceId }, { active: false });
+      const recovered = await create(ctx.clientCookie).expect(201);
+      expect(recovered.body).toEqual(first.body);
+      const conflict = await create(ctx.clientCookie, {
+        ...body,
+        description: 'Otra descripción válida',
+      }).expect(409);
+      expect(conflict.body.code).toBe('IDEMPOTENCY_KEY_CONFLICT');
+      await create(ctx.techCookie).expect(403);
+      await create(ctx.clientCookie, body, 'short').expect(400);
+
+      await ServiceModel.updateOne({ _id: ctx.serviceId }, { active: true });
+      const differentOwner = await create(ctx.otherClientCookie).expect(201);
+      expect(differentOwner.body.id).not.toBe(first.body.id);
+
+      await RequestModel.collection.updateOne(
+        { _id: (await RequestModel.findById(first.body.id).orFail())._id },
+        { $set: { idempotencyExpiresAt: new Date(0) } },
+      );
+      const expired = await create(ctx.clientCookie).expect(409);
+      expect(expired.body.code).toBe('IDEMPOTENCY_KEY_EXPIRED');
+      expect(await RequestModel.countDocuments({ clientId: ctx.clientId })).toBe(1);
+    }, 20_000);
+
     it('executes full lifecycle PENDING->ACCEPTED->IN_PROGRESS->COMPLETED, protects private address, and enforces unique review', async () => {
       const app = createApp({ env });
       const ctx = await setupActorsAndCatalog(app);

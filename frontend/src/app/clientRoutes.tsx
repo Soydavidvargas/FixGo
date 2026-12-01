@@ -161,12 +161,15 @@ export function ClientNewRequestRoute() {
           setSelectionError('Confirma el servicio y el técnico de la selección actual.');
           return;
         }
-        const result = await submit.run({
-          serviceId,
-          technicianId,
-          description,
-          location: { departmentCode, municipalityCode, address },
-        });
+        const result = await submit.run(
+          {
+            serviceId,
+            technicianId,
+            description,
+            location: { departmentCode, municipalityCode, address },
+          },
+          crypto.randomUUID(),
+        );
         if (result.ok) setCreated(result.data);
       }}
     />

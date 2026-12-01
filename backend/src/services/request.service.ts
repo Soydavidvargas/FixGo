@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { BadRequestError, ConflictError, NotFoundError } from '../errors/AppError.js';
 import { CategoryModel } from '../models/category.model.js';
 import { RequestModel, type RequestStatus } from '../models/request.model.js';
@@ -13,6 +14,43 @@ import type { AuthContext } from '../types/express.js';
 import { toPaginationParams } from '../validators/common.validators.js';
 import type { CreateRequestInput, ListRequestsQuery } from '../validators/request.validators.js';
 
+const IDEMPOTENCY_WINDOW_MS = 24 * 60 * 60 * 1000;
+
+function digest(value: string): string {
+  return createHash('sha256').update(value).digest('hex');
+}
+
+async function replayRequest(
+  clientId: string,
+  keyDigest: string,
+  fingerprint: string,
+): Promise<RequestDto | null> {
+  const stored = await RequestModel.findOne({ clientId, idempotencyKeyDigest: keyDigest })
+    .select('+idempotencyFingerprint +idempotencyExpiresAt')
+    .lean();
+  if (!stored) return null;
+  if (stored.idempotencyFingerprint !== fingerprint) {
+    throw new ConflictError(
+      'La clave ya está asociada a otra solicitud',
+      'IDEMPOTENCY_KEY_CONFLICT',
+    );
+  }
+  if (!stored.idempotencyExpiresAt || stored.idempotencyExpiresAt <= new Date()) {
+    throw new ConflictError('La clave de recuperación venció', 'IDEMPOTENCY_KEY_EXPIRED');
+  }
+
+  // Request input is immutable in the MVP. The first entry preserves the creation receipt.
+  return projectRequestForActor(
+    {
+      ...stored,
+      status: 'PENDING',
+      statusHistory: stored.statusHistory.slice(0, 1),
+      updatedAt: stored.createdAt,
+    },
+    'CLIENT',
+  );
+}
+
 /**
  * Creates a service request in PENDING status after validating active catalog,
  * active/available technician, and specialty compatibility (RF-013, RN-004, RN-005, RN-014).
@@ -20,7 +58,33 @@ import type { CreateRequestInput, ListRequestsQuery } from '../validators/reques
 export async function createServiceRequest(
   clientId: string,
   input: CreateRequestInput,
+  key?: string,
 ): Promise<RequestDto> {
+  const idempotency = key
+    ? {
+        idempotencyKeyDigest: digest(key),
+        idempotencyFingerprint: digest(
+          JSON.stringify([
+            key,
+            input.technicianId.toLowerCase(),
+            input.serviceId.toLowerCase(),
+            input.description,
+            input.location.departmentCode,
+            input.location.municipalityCode,
+            input.location.address,
+          ]),
+        ),
+      }
+    : undefined;
+  if (idempotency) {
+    const replay = await replayRequest(
+      clientId,
+      idempotency.idempotencyKeyDigest,
+      idempotency.idempotencyFingerprint,
+    );
+    if (replay) return replay;
+  }
+
   const service = await ServiceModel.findById(input.serviceId).lean();
   if (!service) {
     throw new NotFoundError('Servicio no encontrado', 'SERVICE_NOT_FOUND');
@@ -61,23 +125,32 @@ export async function createServiceRequest(
   }
 
   const now = new Date();
-  const created = await RequestModel.create({
-    clientId,
-    technicianId: techUser._id,
-    serviceId: service._id,
-    description: input.description,
-    location: input.location,
-    status: 'PENDING',
-    statusHistory: [
-      {
-        status: 'PENDING',
-        changedBy: clientId,
-        changedAt: now,
-      },
-    ],
-  });
-
-  return projectRequestForActor(created, 'CLIENT');
+  try {
+    const created = await RequestModel.create({
+      clientId,
+      technicianId: techUser._id,
+      serviceId: service._id,
+      description: input.description,
+      location: input.location,
+      status: 'PENDING',
+      statusHistory: [{ status: 'PENDING', changedBy: clientId, changedAt: now }],
+      ...(idempotency && {
+        ...idempotency,
+        idempotencyExpiresAt: new Date(now.getTime() + IDEMPOTENCY_WINDOW_MS),
+      }),
+    });
+    return projectRequestForActor(created, 'CLIENT');
+  } catch (error) {
+    if (idempotency && error instanceof Error && 'code' in error && error.code === 11000) {
+      const replay = await replayRequest(
+        clientId,
+        idempotency.idempotencyKeyDigest,
+        idempotency.idempotencyFingerprint,
+      );
+      if (replay) return replay;
+    }
+    throw error;
+  }
 }
 
 /**

@@ -35,11 +35,12 @@ export function createRequestsApi(client: ApiClient) {
         decode: requestDtoSchema.parse,
       });
     },
-    create(input: NewRequest) {
+    create(input: NewRequest, idempotencyKey?: string) {
       return client.request('/requests', {
         method: 'POST',
         session: 'protected',
         body: newRequestSchema.parse(input),
+        ...(idempotencyKey !== undefined && { idempotencyKey }),
         decode: requestDtoSchema.parse,
       });
     },

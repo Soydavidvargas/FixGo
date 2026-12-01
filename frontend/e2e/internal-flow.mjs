@@ -69,6 +69,7 @@ try {
     GEMINI_MODEL: '',
   });
   await connectDatabase(mongo.href, logger);
+  await RequestModel.init();
   const api = createApp({ env, logger });
   host.use((req, res, next) => (req.path.startsWith('/api/') ? api(req, res, next) : next()));
   host.use(express.static(dist));
@@ -228,12 +229,16 @@ try {
   await fillRequest(page);
   const beforeLoss = await RequestModel.countDocuments({ clientId: client.id });
   let submittedBody;
+  let submittedKey;
+  let originalReceipt;
   await page.route(
     '**/api/v1/requests',
     async (route) => {
       const response = await route.fetch();
       assert.equal(response.status(), 201);
       submittedBody = route.request().postDataJSON();
+      submittedKey = route.request().headers()['idempotency-key'];
+      originalReceipt = await response.json();
       await route.abort('failed');
     },
     { times: 1 },
@@ -245,12 +250,14 @@ try {
   await page.waitForURL('**/client/requests');
   assert.equal(await RequestModel.countDocuments({ clientId: client.id }), beforeLoss + 1);
   assert(submittedBody);
+  assert.match(submittedKey, /^[\da-f-]{36}$/i);
   const replay = await page.request.post(origin + '/api/v1/requests', {
-    headers: { Origin: origin },
+    headers: { Origin: origin, 'Idempotency-Key': submittedKey },
     data: submittedBody,
   });
   assert.equal(replay.status(), 201);
-  assert.equal(await RequestModel.countDocuments({ clientId: client.id }), beforeLoss + 2);
+  assert.deepEqual(await replay.json(), originalReceipt);
+  assert.equal(await RequestModel.countDocuments({ clientId: client.id }), beforeLoss + 1);
 
   const adminPage = await signedIn(admin.email, '/admin');
   await adminPage.getByText('Usuarios activos', { exact: true }).waitFor({ state: 'visible' });
@@ -268,7 +275,7 @@ try {
 
   assert.equal(providerRequests.length, 0);
   console.log(
-    'E2E aprobado: tres roles, 360 px, Gemini deshabilitado y respuesta perdida sin reenvío automático. El reenvío explícito crea otra solicitud.',
+    'E2E aprobado: tres roles, 360 px, Gemini deshabilitado y recuperación del 201 perdido sin otra solicitud.',
   );
 } finally {
   globalThis.fetch = fetchBeforeTest;
