@@ -8,4 +8,5 @@ backups/
 *.archive.gz
 *.archive.gz.sha256
 *.log
+*.tsbuildinfo
 .agents/ecc-install-state.json
