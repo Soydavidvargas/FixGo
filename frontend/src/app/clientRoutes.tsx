@@ -101,6 +101,7 @@ export function ClientNewRequestRoute() {
     };
   });
   const [created, setCreated] = useState<ServiceRequestDto | null>(null);
+  const [selectionError, setSelectionError] = useState<string | null>(null);
   const { categories, options, submit } = useManualRequestOptions(
     filters.categoryId,
     filters.departmentCode,
@@ -115,14 +116,18 @@ export function ClientNewRequestRoute() {
       isAiDisabled
       isLoadingCatalog={categories.status === 'loading' || options.status === 'loading'}
       isSubmitting={submit.busy}
-      error={submit.error?.message ?? categories.error ?? options.error}
+      error={selectionError ?? submit.error?.message ?? categories.error ?? options.error}
       createdRequest={created}
-      onFiltersChange={setFilters}
+      onFiltersChange={(next) => {
+        setSelectionError(null);
+        setFilters(next);
+      }}
       onRetry={() => {
         if (categories.status === 'error') categories.retry();
         if (options.status === 'error') options.retry();
       }}
       onSubmit={async ({
+        categoryId,
         serviceId,
         technicianId,
         description,
@@ -131,6 +136,18 @@ export function ClientNewRequestRoute() {
         address,
       }) => {
         if (created) return;
+        setSelectionError(null);
+        const validService = options.data?.services.some(
+          (service) =>
+            service.id === serviceId && service.categoryId === categoryId && service.active,
+        );
+        const validTechnician = options.data?.technicians.some(
+          (technician) => technician.id === technicianId && technician.available === true,
+        );
+        if (!validService || !validTechnician) {
+          setSelectionError('Confirma el servicio y el técnico de la selección actual.');
+          return;
+        }
         const result = await submit.run({
           serviceId,
           technicianId,

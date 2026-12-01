@@ -68,7 +68,7 @@ export function NewRequestPage({
     : activeServices;
 
   const filteredTechnicians = technicians.filter((tech) => {
-    if (tech.available === false) return false;
+    if (tech.available !== true) return false;
     if (categoryId && tech.specialtyIds && tech.specialtyIds.length > 0) {
       if (!tech.specialtyIds.includes(categoryId)) return false;
     }
@@ -99,15 +99,12 @@ export function NewRequestPage({
   };
 
   const handleCategoryPick = (nextCategoryId: string) => {
+    if (nextCategoryId !== categoryId) {
+      setServiceId('');
+      setTechnicianId('');
+    }
     setCategoryId(nextCategoryId);
     clearError('categoryId');
-
-    if (serviceId) {
-      const selectedService = activeServices.find((s) => s.id === serviceId);
-      if (selectedService && selectedService.categoryId !== nextCategoryId) {
-        setServiceId('');
-      }
-    }
     emitFilterUpdate({ categoryId: nextCategoryId, departmentCode, municipalityCode });
   };
 

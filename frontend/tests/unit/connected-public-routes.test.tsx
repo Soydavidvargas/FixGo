@@ -134,6 +134,7 @@ it('envía los campos del registro sin la confirmación local y abre el login', 
 it('mantiene la ruta protegida si falla /me y reintenta antes de mostrar el panel', async () => {
   const send = vi
     .fn<typeof fetch>()
+    .mockImplementation(async () => Response.json([]))
     .mockResolvedValueOnce(Response.json({}, { status: 503 }))
     .mockResolvedValueOnce(
       Response.json({ id: 'qa', name: 'Cuenta QA', active: true, role: 'CLIENT' }),
@@ -145,5 +146,5 @@ it('mantiene la ruta protegida si falla /me y reintenta antes de mostrar el pane
   expect(window.location.pathname).toBe('/client');
   await actor.click(screen.getByRole('button', { name: /reintentar/i }));
   expect(await screen.findByRole('heading', { name: 'Panel del cliente' })).toBeVisible();
-  expect(send).toHaveBeenCalledTimes(2);
+  expect(send.mock.calls.filter(([url]) => url === '/api/v1/me')).toHaveLength(2);
 });

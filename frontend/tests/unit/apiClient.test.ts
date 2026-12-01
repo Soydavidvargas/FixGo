@@ -93,4 +93,14 @@ describe('cliente HTTP de FixGo', () => {
       client.request('/me', { signal: controller.signal, decode }),
     ).rejects.toMatchObject({ kind: 'aborted' });
   });
+
+  it('descarta una respuesta privada emitida por una sesión anterior', async () => {
+    const send = vi.fn<typeof fetch>().mockResolvedValue(json({ name: 'Cuenta anterior' }));
+    const client = createApiClient('/api/v1', send);
+    const decode = vi.fn((value: unknown) => value);
+    const outstanding = client.request('/me', { session: 'protected', decode });
+    client.advanceSession();
+    await expect(outstanding).rejects.toMatchObject({ kind: 'aborted' });
+    expect(decode).not.toHaveBeenCalled();
+  });
 });

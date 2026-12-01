@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -98,7 +98,11 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
 
     expect(logout).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Error al cerrar sesión')).toBeInTheDocument();
-    expect(screen.getByText('No fue posible conectar con FixGo.')).toBeInTheDocument();
+    const banner = screen.getByText('Error al cerrar sesión').closest('[role="alert"]');
+    expect(banner).not.toBeNull();
+    expect(
+      within(banner as HTMLElement).getByText('No fue posible conectar con FixGo.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Solicitudes recibidas' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
   });

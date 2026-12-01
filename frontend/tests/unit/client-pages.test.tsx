@@ -24,7 +24,13 @@ const CLIENT_USER: AuthUser = {
 };
 
 const CATEGORIES: CategoryDto[] = [
-  { id: 'cat-1', name: 'Plomería', slug: 'plomeria', description: 'Fugas y tuberías', active: true },
+  {
+    id: 'cat-1',
+    name: 'Plomería',
+    slug: 'plomeria',
+    description: 'Fugas y tuberías',
+    active: true,
+  },
   { id: 'cat-2', name: 'Electricidad', slug: 'electricidad', active: true },
 ];
 
@@ -57,9 +63,7 @@ const PENDING_REQUEST: ServiceRequestDto = {
     address: 'Calle 45 # 18-24',
   },
   status: 'PENDING',
-  statusHistory: [
-    { status: 'PENDING', changedBy: 'cli-1', changedAt: '2026-12-01T08:00:00.000Z' },
-  ],
+  statusHistory: [{ status: 'PENDING', changedBy: 'cli-1', changedAt: '2026-12-01T08:00:00.000Z' }],
   createdAt: '2026-12-01T08:00:00.000Z',
   updatedAt: '2026-12-01T08:00:00.000Z',
 };
@@ -159,7 +163,9 @@ describe('Sprint 3 Phase 2 — Client Module Pages', () => {
     );
 
     expect(screen.getByText(/Selección manual de especialidad activa/i)).toBeInTheDocument();
-    expect(screen.getByText(/solo se revela al técnico después de que acepte/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/solo se revela al técnico después de que acepte/i),
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Plomería/i }));
     await user.selectOptions(screen.getByLabelText(/Servicio compatible/i), 'svc-1');
@@ -184,6 +190,9 @@ describe('Sprint 3 Phase 2 — Client Module Pages', () => {
         address: 'Calle 45 # 18-24',
       });
     });
+    await user.click(screen.getByRole('button', { name: /Electricidad/i }));
+    expect(screen.getByLabelText(/Servicio compatible/i)).toHaveValue('');
+    expect(screen.queryByRole('radio', { name: 'Seleccionado' })).not.toBeInTheDocument();
   });
 
   it('handles cancellation with ConfirmDialog and 1-5 review submission in ClientRequestDetailPage', async () => {
