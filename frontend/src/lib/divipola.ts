@@ -1,3 +1,5 @@
+import { COLOMBIA_MUNICIPALITY_CODE_LIST } from '../../../backend/src/config/divipola.data';
+
 export interface DepartmentOption {
   code: string;
   name: string;
@@ -104,5 +106,17 @@ export function getMunicipalityName(code?: string): string {
 
 export function getMunicipalitiesForDepartment(departmentCode: string): MunicipalityOption[] {
   if (!departmentCode) return [];
-  return COLOMBIA_MUNICIPALITIES.filter((m) => m.departmentCode === departmentCode);
+  const named = new Map(
+    COLOMBIA_MUNICIPALITIES.filter((m) => m.departmentCode === departmentCode).map((m) => [m.code, m]),
+  );
+  return COLOMBIA_MUNICIPALITY_CODE_LIST
+    .filter((code) => code.startsWith(departmentCode))
+    .map((code) => named.get(code) ?? { code, departmentCode, name: 'Municipio' });
+}
+
+const municipalityCodes = new Set(COLOMBIA_MUNICIPALITY_CODE_LIST);
+
+export function isKnownMunicipality(departmentCode: string, municipalityCode: string): boolean {
+  return departmentCode.length === 2 &&
+    municipalityCode.startsWith(departmentCode) && municipalityCodes.has(municipalityCode);
 }

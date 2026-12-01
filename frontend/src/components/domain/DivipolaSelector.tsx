@@ -18,6 +18,7 @@ export interface DivipolaSelectorProps {
   departmentError?: string;
   municipalityError?: string;
   idPrefix?: string;
+  resetMunicipalityOnDepartmentChange?: boolean;
 }
 
 export function DivipolaSelector({
@@ -32,6 +33,7 @@ export function DivipolaSelector({
   departmentError,
   municipalityError,
   idPrefix = 'divipola',
+  resetMunicipalityOnDepartmentChange = true,
 }: DivipolaSelectorProps) {
   const deptId = `${idPrefix}-department`;
   const muniId = `${idPrefix}-municipality`;
@@ -42,7 +44,7 @@ export function DivipolaSelector({
 
   const handleDepartmentSelect = (nextDept: string) => {
     onDepartmentChange(nextDept);
-    onMunicipalityChange('');
+    if (resetMunicipalityOnDepartmentChange) onMunicipalityChange('');
   };
 
   return (

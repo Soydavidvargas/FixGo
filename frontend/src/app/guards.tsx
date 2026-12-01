@@ -39,7 +39,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
   }
 
   if (status !== 'authenticated' || !user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
 
   return <>{children ?? <Outlet />}</>;
@@ -78,7 +78,7 @@ export function RoleRoute({ allowedRoles, children }: RoleRouteProps) {
   }
 
   if (status !== 'authenticated' || !user) {
-    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   }
 
   if (!allowedRoles.includes(user.role)) {

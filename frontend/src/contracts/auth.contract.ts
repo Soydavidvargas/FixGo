@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { ApiError, AuthUser } from './types';
+import type { LoginFormValues } from './public.contract';
 
 export type AuthStatus = 'loading' | 'authenticated' | 'unauthenticated' | 'error';
 
@@ -8,6 +9,7 @@ export interface AuthContextValue {
   user: AuthUser | null;
   error?: ApiError | string | null;
   refreshSession: () => Promise<void>;
+  login?: (input: LoginFormValues) => Promise<AuthUser>;
   logout: () => Promise<void>;
 }
 

@@ -197,7 +197,7 @@ export function RegisterPage({ onSubmit, isSubmitting = false, error = null }: R
                     autoComplete="new-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Mínimo 8 caracteres"
+                    placeholder="Mínimo 12 caracteres"
                     required
                     aria-required="true"
                     aria-invalid={Boolean(fieldErrors.password)}

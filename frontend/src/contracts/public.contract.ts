@@ -32,7 +32,7 @@ export const registerFormSchema = z
     email: z.string().trim().email('Ingresa un correo electrónico válido'),
     password: z
       .string()
-      .min(8, 'La contraseña debe tener al menos 8 caracteres')
+      .min(12, 'La contraseña debe tener al menos 12 caracteres')
       .refine((val) => utf8ByteLength(val) <= 72, 'La contraseña no puede superar 72 bytes UTF-8'),
     confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
     consent: z.literal(true, {
@@ -45,11 +45,15 @@ export const registerFormSchema = z
   });
 
 export type RegisterFormValues = z.infer<typeof registerFormSchema>;
+export type RegisterInput = Omit<RegisterFormValues, 'confirmPassword'>;
 
 export interface LandingPageProps {
   categories?: CategoryDto[];
   isLoadingCategories?: boolean;
+  categoryError?: string | null;
+  onRetryCategories?: () => void;
   onStartSearch?: (description: string) => void;
+  manualSearch?: boolean;
 }
 
 export interface ServicesFilters {
@@ -67,6 +71,7 @@ export interface ServicesCatalogPageProps {
   filters?: ServicesFilters;
   onFiltersChange?: (next: ServicesFilters) => void;
   onRetry?: () => void;
+  pagination?: { page: number; canGoNext: boolean; goTo: (page: number) => void };
 }
 
 export interface TechnicianPublicProfilePageProps {
@@ -76,6 +81,9 @@ export interface TechnicianPublicProfilePageProps {
   isLoading?: boolean;
   error?: ApiError | string | null;
   onRetry?: () => void;
+  isLoadingReviews?: boolean;
+  reviewsError?: string | null;
+  onRetryReviews?: () => void;
 }
 
 export interface LoginPageProps {
@@ -85,13 +93,7 @@ export interface LoginPageProps {
 }
 
 export interface RegisterPageProps {
-  onSubmit?: (values: {
-    name: string;
-    email: string;
-    password: string;
-    role: 'CLIENT' | 'TECHNICIAN';
-    consent: true;
-  }) => Promise<void>;
+  onSubmit?: (values: RegisterInput) => Promise<void>;
   isSubmitting?: boolean;
   error?: ApiError | string | null;
 }

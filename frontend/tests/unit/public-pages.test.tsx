@@ -52,7 +52,6 @@ const SAMPLE_TECHNICIAN: TechnicianDto = {
 const SAMPLE_REVIEWS: ReviewDto[] = [
   {
     id: 'rev-1',
-    technicianId: 'tech-1',
     rating: 5,
     comment: 'Excelente servicio y puntualidad.',
     createdAt: '2026-11-20T12:00:00.000Z',
@@ -60,13 +59,13 @@ const SAMPLE_REVIEWS: ReviewDto[] = [
 ];
 
 describe('Sprint 3 Phase 2 — Public Module Pages & Components', () => {
-  it('renders LandingPage with 3 categories, how-it-works and hero search trigger', async () => {
+  it('renders the supplied active categories and the hero search trigger', async () => {
     const user = userEvent.setup();
     const onStartSearch = vi.fn();
 
     render(
       <MemoryRouter>
-        <LandingPage onStartSearch={onStartSearch} />
+        <LandingPage categories={SAMPLE_CATEGORIES} onStartSearch={onStartSearch} />
       </MemoryRouter>,
     );
 
@@ -75,7 +74,7 @@ describe('Sprint 3 Phase 2 — Public Module Pages & Components', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Electricidad')).toBeInTheDocument();
     expect(screen.getByText('Plomería')).toBeInTheDocument();
-    expect(screen.getByText('Mantenimiento')).toBeInTheDocument();
+    expect(screen.queryByText('Mantenimiento')).not.toBeInTheDocument();
 
     await user.type(screen.getByLabelText('Describe qué necesitas reparar'), 'Fuga en lavaplatos');
     await user.click(screen.getByRole('button', { name: 'Encontrar mi servicio' }));

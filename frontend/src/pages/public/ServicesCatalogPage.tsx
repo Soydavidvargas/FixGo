@@ -21,6 +21,7 @@ export function ServicesCatalogPage({
   filters,
   onFiltersChange,
   onRetry,
+  pagination,
 }: ServicesCatalogPageProps) {
   const [searchParams] = useSearchParams();
   const [localFilters, setLocalFilters] = useState<ServicesFilters>({
@@ -126,6 +127,7 @@ export function ServicesCatalogPage({
         <CardContent>
           <DivipolaSelector
             idPrefix="catalog-filter"
+            resetMunicipalityOnDepartmentChange={false}
             departmentCode={activeFilters.departmentCode}
             municipalityCode={activeFilters.municipalityCode}
             onDepartmentChange={(departmentCode) =>
@@ -189,7 +191,7 @@ export function ServicesCatalogPage({
           {/* Technicians Grid */}
           <section aria-labelledby="technicians-list-heading" className="space-y-4">
             <h2 id="technicians-list-heading" className="text-xl font-bold text-on-surface">
-              Técnicos disponibles ({technicians.length})
+              Técnicos disponibles
             </h2>
 
             {technicians.length === 0 ? (
@@ -209,6 +211,27 @@ export function ServicesCatalogPage({
                 ))}
               </div>
             )}
+            {pagination && (pagination.page > 1 || pagination.canGoNext) ? (
+              <nav aria-label="Páginas de técnicos" className="flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={pagination.page <= 1}
+                  onClick={() => pagination.goTo(pagination.page - 1)}
+                >
+                  Anterior
+                </Button>
+                <span>Página {pagination.page}</span>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={!pagination.canGoNext}
+                  onClick={() => pagination.goTo(pagination.page + 1)}
+                >
+                  Siguiente
+                </Button>
+              </nav>
+            ) : null}
           </section>
         </>
       )}

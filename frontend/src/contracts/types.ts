@@ -7,7 +7,7 @@ export type UserRole = 'CLIENT' | 'TECHNICIAN' | 'ADMIN';
 export interface AuthUser {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   role: UserRole;
   active: boolean;
 }
@@ -22,7 +22,7 @@ export interface CategoryDto {
   id: string;
   name: string;
   slug: string;
-  description: string;
+  description?: string;
   active: boolean;
 }
 
@@ -30,7 +30,7 @@ export interface ServiceDto {
   id: string;
   categoryId: string;
   name: string;
-  description: string;
+  description?: string;
   active: boolean;
 }
 
@@ -47,15 +47,7 @@ export interface TechnicianDto {
 
 export type TechnicianPublicDto = TechnicianDto;
 
-export interface TechnicianProfileDto {
-  userId: string;
-  specialtyIds: string[];
-  departmentCode: string;
-  municipalityCode: string;
-  available: boolean;
-  bio: string;
-  experienceYears: number;
-}
+export type TechnicianProfileDto = TechnicianDto;
 
 export type RequestStatus =
   | 'PENDING'
@@ -93,11 +85,9 @@ export interface ServiceRequestDto {
 export interface ReviewDto {
   id: string;
   requestId?: string;
-  clientId?: string;
-  technicianId: string;
   rating: number;
   comment?: string;
-  createdAt: string;
+  createdAt?: string;
 }
 
 export interface RecommendationResultDto {

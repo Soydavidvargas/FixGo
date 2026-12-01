@@ -28,8 +28,7 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
 
   const deptName = getDepartmentName(technician.departmentCode);
   const muniName = getMunicipalityName(technician.municipalityCode);
-  const locationLabel =
-    muniName && muniName !== deptName ? `${muniName}, ${deptName}` : deptName;
+  const locationLabel = muniName && muniName !== deptName ? `${muniName}, ${deptName}` : deptName;
 
   return (
     <Card className="flex h-full flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]">
@@ -48,13 +47,19 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
               </h3>
               <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-on-surface-variant">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="truncate">{locationLabel}</span>
+                <span className="truncate">
+                  {technician.departmentCode ? locationLabel : 'Cobertura sin informar'}
+                </span>
               </p>
             </div>
           </div>
 
           <Badge variant={technician.available ? 'success' : 'outline'} className="shrink-0">
-            {technician.available ? 'Disponible' : 'No disponible'}
+            {technician.available === undefined
+              ? 'Disponibilidad sin informar'
+              : technician.available
+                ? 'Disponible'
+                : 'No disponible'}
           </Badge>
         </div>
 
@@ -73,7 +78,7 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
         <p className="line-clamp-3 text-sm text-on-surface-variant">
           {technician.bio && technician.bio.trim().length > 0
             ? technician.bio
-            : 'Especialista registrado en FixGo para atención domiciliaria.'}
+            : 'Presentación sin publicar.'}
         </p>
         {typeof technician.experienceYears === 'number' ? (
           <p className="inline-flex items-center gap-1.5 text-xs font-medium text-on-surface-variant">

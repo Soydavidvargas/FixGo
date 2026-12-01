@@ -1,37 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Droplets, Search, ShieldCheck, Wrench, Zap } from 'lucide-react';
+import { ErrorBanner } from '@/components/domain/ErrorBanner';
+import { LoadingState } from '@/components/domain/LoadingState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { LandingPageProps } from '@/contracts/public.contract';
-import type { CategoryDto } from '@/contracts/types';
-
-const DEFAULT_CATEGORIES: CategoryDto[] = [
-  {
-    id: 'electricidad',
-    name: 'Electricidad',
-    slug: 'electricidad',
-    description: 'Instalación de luminarias, tomacorrientes, revisión de tableros y fallas eléctricas.',
-    active: true,
-  },
-  {
-    id: 'plomeria',
-    name: 'Plomería',
-    slug: 'plomeria',
-    description: 'Reparación de fugas, grifería, destape de tuberías y mantenimiento de sanitarios.',
-    active: true,
-  },
-  {
-    id: 'mantenimiento',
-    name: 'Mantenimiento',
-    slug: 'mantenimiento',
-    description: 'Pintura, armado de muebles, ajuste de puertas y arreglos locativos generales.',
-    active: true,
-  },
-];
 
 const CATEGORY_ICONS: Record<string, typeof Zap> = {
   electricidad: Zap,
@@ -55,15 +32,17 @@ const FAQS = [
 ];
 
 export function LandingPage({
-  categories,
+  categories = [],
   isLoadingCategories = false,
+  categoryError,
+  onRetryCategories,
   onStartSearch,
+  manualSearch = false,
 }: LandingPageProps) {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
 
-  const visibleCategories =
-    categories && categories.length > 0 ? categories.filter((c) => c.active) : DEFAULT_CATEGORIES;
+  const visibleCategories = categories.filter((category) => category.active);
 
   const handleHeroSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -79,7 +58,10 @@ export function LandingPage({
   return (
     <div className="space-y-14 pb-8">
       {/* Hero Section (Stitch 26) */}
-      <section aria-labelledby="hero-title" className="grid items-center gap-8 pt-4 lg:grid-cols-12">
+      <section
+        aria-labelledby="hero-title"
+        className="grid items-center gap-8 pt-4 lg:grid-cols-12"
+      >
         <div className="space-y-6 lg:col-span-7">
           <Badge variant="secondary">Servicios domiciliarios en Colombia</Badge>
           <h1
@@ -97,28 +79,34 @@ export function LandingPage({
             onSubmit={handleHeroSubmit}
             className="flex flex-col gap-3 rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-3 shadow-[var(--shadow-card)] sm:flex-row sm:items-center"
           >
-            <div className="flex-1">
-              <Label htmlFor="hero-need" className="sr-only">
-                Describe qué necesitas reparar
-              </Label>
-              <Input
-                id="hero-need"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Ej. Fuga en lavaplatos o revisión de tomacorriente"
-                className="border-0 bg-transparent shadow-none focus-visible:ring-0"
-              />
-            </div>
+            {manualSearch ? (
+              <p className="flex-1 px-3 text-sm text-on-surface-variant">
+                Elige una categoría y filtra por ubicación.
+              </p>
+            ) : (
+              <div className="flex-1">
+                <Label htmlFor="hero-need" className="sr-only">
+                  Describe qué necesitas reparar
+                </Label>
+                <Input
+                  id="hero-need"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Ej. Fuga en lavaplatos o revisión de tomacorriente"
+                  className="border-0 bg-transparent shadow-none focus-visible:ring-0"
+                />
+              </div>
+            )}
             <Button type="submit" size="lg" className="w-full sm:w-auto">
               <Search className="h-4 w-4" aria-hidden="true" />
-              <span>Encontrar mi servicio</span>
+              <span>{manualSearch ? 'Elegir categoría' : 'Encontrar mi servicio'}</span>
             </Button>
           </form>
 
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-on-surface-variant">
             <span className="inline-flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 text-primary" aria-hidden="true" />
-              Tres categorías especializadas
+              Categorías activas del catálogo
             </span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
@@ -170,31 +158,38 @@ export function LandingPage({
           </Button>
         </div>
 
+        {isLoadingCategories ? <LoadingState label="Cargando categorías..." rows={2} /> : null}
+        <ErrorBanner error={categoryError} onRetry={onRetryCategories} />
+        {!isLoadingCategories && !categoryError && visibleCategories.length === 0 ? (
+          <p className="text-sm text-on-surface-variant">No hay categorías activas disponibles.</p>
+        ) : null}
         <div className="grid gap-5 md:grid-cols-3">
-          {visibleCategories.map((category) => {
-            const Icon = CATEGORY_ICONS[category.slug] ?? Wrench;
-            return (
-              <Card
-                key={category.id}
-                className="flex flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]"
-              >
-                <CardHeader>
-                  <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <CardTitle>{category.name}</CardTitle>
-                  <CardDescription>{category.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button asChild variant="secondary" className="w-full">
-                    <Link to={`/services?categoryId=${encodeURIComponent(category.id)}`}>
-                      {isLoadingCategories ? 'Cargando...' : `Explorar ${category.name}`}
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
-            );
-          })}
+          {!isLoadingCategories &&
+            !categoryError &&
+            visibleCategories.map((category) => {
+              const Icon = CATEGORY_ICONS[category.slug] ?? Wrench;
+              return (
+                <Card
+                  key={category.id}
+                  className="flex flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]"
+                >
+                  <CardHeader>
+                    <div className="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <CardTitle>{category.name}</CardTitle>
+                    <CardDescription>{category.description}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Button asChild variant="secondary" className="w-full">
+                      <Link to={`/services?categoryId=${encodeURIComponent(category.id)}`}>
+                        Explorar {category.name}
+                      </Link>
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
         </div>
       </section>
 

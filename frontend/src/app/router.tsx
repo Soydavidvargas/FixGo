@@ -4,22 +4,18 @@ import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
-import { LandingPage } from '@/pages/public/LandingPage';
-import { LoginPage } from '@/pages/public/LoginPage';
-import { RegisterPage } from '@/pages/public/RegisterPage';
-import { ServicesCatalogPage } from '@/pages/public/ServicesCatalogPage';
-import { TechnicianPublicProfilePage } from '@/pages/public/TechnicianPublicProfilePage';
+import { LandingRoute, LoginRoute, RegisterRoute, ServicesRoute, TechnicianRoute } from './publicRoutes';
 
 export function AppRouter() {
   return (
     <Routes>
       {/* Public & Auth routes (TRD §07) */}
       <Route element={<PublicLayout />}>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
-        <Route path="/services" element={<ServicesCatalogPage />} />
-        <Route path="/technicians/:id" element={<TechnicianPublicProfilePage />} />
+        <Route path="/" element={<LandingRoute />} />
+        <Route path="/login" element={<LoginRoute />} />
+        <Route path="/register" element={<RegisterRoute />} />
+        <Route path="/services" element={<ServicesRoute />} />
+        <Route path="/technicians/:id" element={<TechnicianRoute />} />
       </Route>
 
       {/* Client routes (TRD §07) */}

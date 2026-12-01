@@ -17,6 +17,9 @@ export function TechnicianPublicProfilePage({
   isLoading = false,
   error = null,
   onRetry,
+  isLoadingReviews = false,
+  reviewsError = null,
+  onRetryReviews,
 }: TechnicianPublicProfilePageProps) {
   if (isLoading) {
     return <LoadingState label="Cargando perfil del técnico..." rows={3} />;
@@ -55,15 +58,9 @@ export function TechnicianPublicProfilePage({
     .map((id) => categoryMap.get(id))
     .filter((name): name is string => Boolean(name));
 
-  const averageRating =
-    reviews.length > 0
-      ? reviews.reduce((sum, item) => sum + item.rating, 0) / reviews.length
-      : null;
-
   const deptName = getDepartmentName(technician.departmentCode);
   const muniName = getMunicipalityName(technician.municipalityCode);
-  const locationText =
-    muniName && muniName !== deptName ? `${muniName}, ${deptName}` : deptName;
+  const locationText = muniName && muniName !== deptName ? `${muniName}, ${deptName}` : deptName;
 
   return (
     <div className="space-y-8 pb-8">
@@ -84,24 +81,23 @@ export function TechnicianPublicProfilePage({
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge variant={technician.available ? 'success' : 'outline'}>
-                    {technician.available ? 'Disponible para solicitudes' : 'No disponible'}
+                    {technician.available === undefined
+                      ? 'Disponibilidad sin informar'
+                      : technician.available
+                        ? 'Disponible para solicitudes'
+                        : 'No disponible'}
                   </Badge>
-                  {averageRating !== null ? (
-                    <span className="inline-flex items-center gap-1.5 text-sm font-medium text-on-surface">
-                      <RatingStars rating={averageRating} />
-                      <span className="tabular-nums">
-                        {averageRating.toFixed(1)} ({reviews.length}{' '}
-                        {reviews.length === 1 ? 'reseña' : 'reseñas'})
-                      </span>
-                    </span>
-                  ) : null}
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
                   {technician.name}
                 </h1>
                 <p className="inline-flex items-center gap-1.5 text-sm text-on-surface-variant">
                   <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Cobertura en {locationText}</span>
+                  <span>
+                    {technician.departmentCode
+                      ? `Cobertura en ${locationText}`
+                      : 'Cobertura sin informar'}
+                  </span>
                 </p>
               </div>
             </div>
@@ -123,7 +119,7 @@ export function TechnicianPublicProfilePage({
               <p className="text-sm leading-relaxed text-on-surface-variant">
                 {technician.bio && technician.bio.trim().length > 0
                   ? technician.bio
-                  : 'Especialista registrado en la plataforma FixGo.'}
+                  : 'El técnico aún no ha publicado su presentación.'}
               </p>
             </div>
 
@@ -150,13 +146,19 @@ export function TechnicianPublicProfilePage({
               <li>2. Confirma tu ubicación y envía la solicitud.</li>
               <li>3. Haz seguimiento de estado desde tu panel de cliente.</li>
             </ol>
-            <Button asChild className="w-full" size="lg" disabled={!technician.available}>
-              <Link to={`/client/requests/new?technicianId=${encodeURIComponent(technician.id)}`}>
-                {technician.available
-                  ? 'Solicitar servicio con este técnico'
-                  : 'Técnico no disponible'}
-              </Link>
-            </Button>
+            {technician.available ? (
+              <Button asChild className="w-full" size="lg">
+                <Link to={`/client/requests/new?technicianId=${encodeURIComponent(technician.id)}`}>
+                  Solicitar servicio con este técnico
+                </Link>
+              </Button>
+            ) : (
+              <Button className="w-full" size="lg" disabled>
+                {technician.available === false
+                  ? 'Técnico no disponible'
+                  : 'Disponibilidad sin informar'}
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -164,38 +166,44 @@ export function TechnicianPublicProfilePage({
       {/* Public Reviews */}
       <section aria-labelledby="reviews-heading" className="space-y-4">
         <h2 id="reviews-heading" className="text-xl font-bold text-on-surface">
-          Opiniones de clientes ({reviews.length})
+          Opiniones de clientes
         </h2>
 
-        {reviews.length === 0 ? (
-          <EmptyState
-            icon={<MessageSquare className="h-6 w-6" />}
-            title="Aún no hay reseñas públicas"
-            description="Las calificaciones de clientes aparecen cuando finalizan un servicio."
-          />
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {reviews.map((review) => (
-              <Card key={review.id}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <RatingStars rating={review.rating} />
-                    <span className="text-xs text-on-surface-variant">
-                      {new Date(review.createdAt).toLocaleDateString('es-CO')}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-on-surface-variant">
-                    {review.comment && review.comment.trim().length > 0
-                      ? review.comment
-                      : 'Servicio calificado sin comentario adicional.'}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
+        {isLoadingReviews ? <LoadingState label="Cargando reseñas..." rows={2} /> : null}
+        <ErrorBanner error={reviewsError} onRetry={onRetryReviews} />
+        {!isLoadingReviews &&
+          !reviewsError &&
+          (reviews.length === 0 ? (
+            <EmptyState
+              icon={<MessageSquare className="h-6 w-6" />}
+              title="Aún no hay reseñas públicas"
+              description="Las calificaciones de clientes aparecen cuando finalizan un servicio."
+            />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+              {reviews.map((review) => (
+                <Card key={review.id}>
+                  <CardHeader className="pb-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <RatingStars rating={review.rating} />
+                      {review.createdAt ? (
+                        <span className="text-xs text-on-surface-variant">
+                          {new Date(review.createdAt).toLocaleDateString('es-CO')}
+                        </span>
+                      ) : null}
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-on-surface-variant">
+                      {review.comment && review.comment.trim().length > 0
+                        ? review.comment
+                        : 'Servicio calificado sin comentario adicional.'}
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ))}
       </section>
     </div>
   );

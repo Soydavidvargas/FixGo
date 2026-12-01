@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -13,11 +13,13 @@ import {
   Users,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/domain/BrandLogo';
+import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contracts/auth.contract';
 import type { UserRole } from '@/contracts/types';
 import { cn } from '@/lib/utils';
+import { errorMessage } from '@/lib/apiClient';
 
 interface NavItem {
   label: string;
@@ -62,10 +64,24 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const items = ROLE_NAV[role];
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [isLoggingOut, setLoggingOut] = useState(false);
+  const loggingOut = useRef(false);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    if (loggingOut.current) return;
+    loggingOut.current = true;
+    setLoggingOut(true);
+    setLogoutError(null);
+    try {
+      await logout();
+      void navigate('/login', { replace: true });
+    } catch (error) {
+      setLogoutError(errorMessage(error));
+    } finally {
+      loggingOut.current = false;
+      setLoggingOut(false);
+    }
   };
 
   return (
@@ -122,6 +138,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
             variant="secondary"
             size="sm"
             className="w-full justify-start"
+            disabled={isLoggingOut}
             onClick={() => void handleLogout()}
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -148,6 +165,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
               variant="ghost"
               size="sm"
               aria-label="Cerrar sesión"
+              disabled={isLoggingOut}
               onClick={() => void handleLogout()}
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -160,6 +178,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
           id="main-content"
           className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-8"
         >
+          <ErrorBanner error={logoutError} />
           {children ?? <Outlet />}
         </main>
       </div>
