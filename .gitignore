@@ -4,5 +4,8 @@ node_modules/
 !.env.example
 dist/
 coverage/
+backups/
+*.archive.gz
+*.archive.gz.sha256
 *.log
 .agents/ecc-install-state.json
