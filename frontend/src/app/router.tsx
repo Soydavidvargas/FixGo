@@ -4,6 +4,11 @@ import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { ClientDashboardPage } from '@/pages/client/ClientDashboardPage';
+import { ClientProfilePage } from '@/pages/client/ClientProfilePage';
+import { ClientRequestDetailPage } from '@/pages/client/ClientRequestDetailPage';
+import { ClientRequestsPage } from '@/pages/client/ClientRequestsPage';
+import { NewRequestPage } from '@/pages/client/NewRequestPage';
 import { LandingRoute, LoginRoute, RegisterRoute, ServicesRoute, TechnicianRoute } from './publicRoutes';
 
 export function AppRouter() {
@@ -22,66 +27,11 @@ export function AppRouter() {
       <Route element={<ProtectedRoute />}>
         <Route element={<RoleRoute allowedRoles={['CLIENT']} />}>
           <Route element={<DashboardLayout role="CLIENT" />}>
-            <Route
-              path="/client"
-              element={
-                <PlaceholderPage
-                  title="Panel del cliente"
-                  description="Resumen de solicitudes recientes, categorías activas y acceso rápido a nueva solicitud."
-                  phaseLabel="Fase 3 · Cliente"
-                  routePath="/client"
-                  stitchRef="07"
-                />
-              }
-            />
-            <Route
-              path="/client/profile"
-              element={
-                <PlaceholderPage
-                  title="Mi perfil"
-                  description="Consulta y actualiza tu nombre y datos de cuenta."
-                  phaseLabel="Fase 3 · Cliente"
-                  routePath="/client/profile"
-                  stitchRef="12"
-                />
-              }
-            />
-            <Route
-              path="/client/requests"
-              element={
-                <PlaceholderPage
-                  title="Mis solicitudes"
-                  description="Historial completo, estados y seguimiento de tus servicios."
-                  phaseLabel="Fase 3 · Cliente"
-                  routePath="/client/requests"
-                  stitchRef="13"
-                />
-              }
-            />
-            <Route
-              path="/client/requests/new"
-              element={
-                <PlaceholderPage
-                  title="Solicitar servicio"
-                  description="Describe tu necesidad, confirma categoría (modo manual disponible) y selecciona técnico."
-                  phaseLabel="Fase 3 · Cliente"
-                  routePath="/client/requests/new"
-                  stitchRef="18 / 19 / 05"
-                />
-              }
-            />
-            <Route
-              path="/client/requests/:id"
-              element={
-                <PlaceholderPage
-                  title="Detalle de solicitud"
-                  description="Seguimiento de historial, cancelación previa a inicio y calificación."
-                  phaseLabel="Fase 3 · Cliente"
-                  routePath="/client/requests/:id"
-                  stitchRef="08"
-                />
-              }
-            />
+            <Route path="/client" element={<ClientDashboardPage />} />
+            <Route path="/client/profile" element={<ClientProfilePage />} />
+            <Route path="/client/requests" element={<ClientRequestsPage />} />
+            <Route path="/client/requests/new" element={<NewRequestPage />} />
+            <Route path="/client/requests/:id" element={<ClientRequestDetailPage />} />
           </Route>
         </Route>
 
