@@ -37,7 +37,7 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
     expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
   });
 
-  it('redirects mismatched roles to their own home dashboard', () => {
+  it('redirects mismatched roles to their own home dashboard', async () => {
     renderAtRoute('/admin', {
       status: 'authenticated',
       user: {
@@ -51,7 +51,7 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
       logout: async () => undefined,
     });
 
-    expect(screen.getByRole('heading', { name: 'Panel del cliente' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Panel del cliente' })).toBeInTheDocument();
   });
 
   it('renders role dashboard navigation and triggers logout cleanly', async () => {
@@ -71,7 +71,9 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
       logout,
     });
 
-    expect(screen.getByRole('heading', { name: 'Solicitudes recibidas' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Solicitudes recibidas' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('navigation', { name: 'Navegación Técnico' })).toBeInTheDocument();
 
     await user.click(screen.getAllByRole('button', { name: /cerrar sesión/i })[0]!);
@@ -103,12 +105,14 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
     expect(
       within(banner as HTMLElement).getByText('No fue posible conectar con FixGo.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Solicitudes recibidas' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Solicitudes recibidas' }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
   });
 
-  it('renders 404 NotFoundPage on unknown routes', () => {
+  it('renders 404 NotFoundPage on unknown routes', async () => {
     renderAtRoute('/ruta-inexistente');
-    expect(screen.getByText('Página no encontrada')).toBeInTheDocument();
+    expect(await screen.findByText('Página no encontrada')).toBeInTheDocument();
   });
 });
