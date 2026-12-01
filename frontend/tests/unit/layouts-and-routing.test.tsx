@@ -77,6 +77,31 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
     expect(logout).toHaveBeenCalledTimes(1);
   });
 
+  it('shows recoverable ErrorBanner and stays in dashboard when logout fails', async () => {
+    const user = userEvent.setup();
+    const logout = vi.fn().mockRejectedValue(new Error('Fallo de red al cerrar sesión'));
+
+    renderAtRoute('/technician/requests', {
+      status: 'authenticated',
+      user: {
+        id: 't2',
+        name: 'Lucía Técnica',
+        role: 'TECHNICIAN',
+        active: true,
+      },
+      refreshSession: async () => undefined,
+      logout,
+    });
+
+    await user.click(screen.getAllByRole('button', { name: /cerrar sesión/i })[0]!);
+
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Error al cerrar sesión')).toBeInTheDocument();
+    expect(screen.getByText('Fallo de red al cerrar sesión')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Solicitudes recibidas' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
+  });
+
   it('renders 404 NotFoundPage on unknown routes', () => {
     renderAtRoute('/ruta-inexistente');
     expect(screen.getByText('Página no encontrada')).toBeInTheDocument();
