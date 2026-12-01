@@ -147,77 +147,34 @@ export async function setUserActiveAdmin(
   return withMongoLock(
     'admin_active_invariant',
     async (lockCtx) => {
-      if (!active) {
-        await UserModel.updateMany(
-          {
-            role: 'ADMIN',
-            active: true,
-            $or: [
-              { adminFenceToken: { $lt: lockCtx.fencingToken } },
-              { adminFenceToken: { $exists: false } },
-            ],
-          },
-          { $set: { adminFenceToken: lockCtx.fencingToken } },
-        );
+      await UserModel.updateMany(
+        {
+          role: 'ADMIN',
+          $or: [
+            { adminFenceToken: { $lt: lockCtx.fencingToken } },
+            { adminFenceToken: { $exists: false } },
+          ],
+        },
+        { $set: { adminFenceToken: lockCtx.fencingToken } },
+      );
 
-        const target = await UserModel.findById(userId).lean();
-        if (!target) {
-          throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+      const target = await UserModel.findById(userId).lean();
+      if (!target) {
+        throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+      }
+
+      if (!active && target.role === 'ADMIN' && target.active) {
+        const otherActiveAdmins = await UserModel.countDocuments({
+          role: 'ADMIN',
+          active: true,
+          _id: { $ne: target._id },
+        });
+        if (otherActiveAdmins === 0) {
+          throw new ConflictError(
+            'No se puede desactivar el último administrador activo',
+            'LAST_ADMIN_PROTECTED',
+          );
         }
-
-        if (target.role === 'ADMIN' && target.active) {
-          const otherActiveAdmins = await UserModel.countDocuments({
-            role: 'ADMIN',
-            active: true,
-            _id: { $ne: target._id },
-          });
-          if (otherActiveAdmins === 0) {
-            throw new ConflictError(
-              'No se puede desactivar el último administrador activo',
-              'LAST_ADMIN_PROTECTED',
-            );
-          }
-        }
-
-        if (options?.beforeWriteHook) {
-          await options.beforeWriteHook();
-        }
-        await lockCtx.assertOwnership();
-        if (options?.afterOwnershipCheckHook) {
-          await options.afterOwnershipCheckHook();
-        }
-
-        const filter = target.active
-          ? {
-              _id: userId,
-              role: target.role,
-              active: true,
-              adminFenceToken: lockCtx.fencingToken,
-            }
-          : {
-              _id: userId,
-              role: target.role,
-            };
-
-        const updated = await UserModel.findOneAndUpdate(
-          filter,
-          { $set: { active: false } },
-          { returnDocument: 'after' },
-        ).lean();
-
-        if (!updated) {
-          const exists = await UserModel.exists({ _id: userId });
-          if (exists) {
-            throw new ConflictError(
-              'La operación administrativa perdió vigencia por concurrencia; intente nuevamente',
-              'ADMIN_LOCK_EXPIRED',
-            );
-          }
-          throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
-        }
-
-        await revokeAllUserSessions(userId);
-        return toUserDto(updated);
       }
 
       if (options?.beforeWriteHook) {
@@ -229,13 +186,29 @@ export async function setUserActiveAdmin(
       }
 
       const updated = await UserModel.findOneAndUpdate(
-        { _id: userId, role: 'ADMIN' },
-        { $set: { active: true, adminFenceToken: lockCtx.fencingToken } },
+        {
+          _id: userId,
+          role: target.role,
+          active: target.active,
+          adminFenceToken: lockCtx.fencingToken,
+        },
+        { $set: { active } },
         { returnDocument: 'after' },
       ).lean();
 
       if (!updated) {
+        const exists = await UserModel.exists({ _id: userId });
+        if (exists) {
+          throw new ConflictError(
+            'La operación administrativa perdió vigencia por concurrencia; intente nuevamente',
+            'ADMIN_LOCK_EXPIRED',
+          );
+        }
         throw new NotFoundError('Usuario no encontrado', 'NOT_FOUND');
+      }
+
+      if (!active) {
+        await revokeAllUserSessions(userId);
       }
 
       return toUserDto(updated);

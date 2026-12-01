@@ -238,6 +238,147 @@ describe.runIf(mongoUri !== null)(
       await request(app).get('/api/v1/me').set('Cookie', adminB.cookie).expect(401);
     });
 
+    it('SEC-07 (stale deactivation of initially inactive ADMIN): prevents leaving 0 active ADMIN after reactivation + peer deactivation', async () => {
+      const app = createApp({ env });
+      const password = 'AdminPasswordSegura2026!';
+      const passwordHash = await hashPassword(password);
+      const inactiveAdminA = await UserModel.create({
+        name: 'Admin Inactivo A',
+        email: 'inactive.a@example.com',
+        passwordHash,
+        role: 'ADMIN',
+        active: false,
+        consentAt: new Date(),
+      });
+      const adminB = await createAdminWithCookie(app, 'active.b@example.com');
+
+      const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+      const staleDeactivatePromise = setUserActiveAdmin(inactiveAdminA._id.toString(), false, {
+        lockOptions: { ttlMs: 80, acquireTimeoutMs: 2000 },
+        afterOwnershipCheckHook: async () => {
+          await delay(220);
+        },
+      }).then(
+        () => ({ ok: true as const }),
+        (reason: unknown) => ({ ok: false as const, reason }),
+      );
+
+      await delay(95);
+      await setUserActiveAdmin(inactiveAdminA._id.toString(), true, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+      const loginA = await request(app)
+        .post('/api/v1/auth/login')
+        .send({ email: 'inactive.a@example.com', password })
+        .expect(200);
+      const cookieA = loginA.headers['set-cookie']![0]!;
+
+      await setUserActiveAdmin(adminB.id, false, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+
+      const staleDeactivateResult = await staleDeactivatePromise;
+      expect(staleDeactivateResult.ok).toBe(false);
+      if (!staleDeactivateResult.ok) {
+        expect(staleDeactivateResult.reason).toBeInstanceOf(ConflictError);
+        expect((staleDeactivateResult.reason as ConflictError).code).toBe('ADMIN_LOCK_EXPIRED');
+      }
+
+      await disconnectIsolatedTestDb();
+      await connectIsolatedTestDb(mongoUri!);
+
+      const activeAdmins = await UserModel.find({ role: 'ADMIN', active: true }).lean();
+      expect(activeAdmins).toHaveLength(1);
+      expect(activeAdmins[0]?._id.toString()).toBe(inactiveAdminA._id.toString());
+      await request(app).get('/api/v1/me').set('Cookie', cookieA).expect(200);
+      await request(app).get('/api/v1/me').set('Cookie', adminB.cookie).expect(401);
+    });
+
+    it('SEC-07 (stale activation): refuses stale activation without downgrading adminFenceToken or reviving deactivated ADMIN', async () => {
+      const app = createApp({ env });
+      const password = 'AdminPasswordSegura2026!';
+      const passwordHash = await hashPassword(password);
+      const inactiveAdminA = await UserModel.create({
+        name: 'Admin Inactivo Fence',
+        email: 'fence.reactivate@example.com',
+        passwordHash,
+        role: 'ADMIN',
+        active: false,
+        consentAt: new Date(),
+      });
+      const adminB = await createAdminWithCookie(app, 'fence.peer@example.com');
+
+      const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+      // Caso 1: activación obsoleta no degrada adminFenceToken tras operaciones posteriores
+      const staleActivatePromise = setUserActiveAdmin(inactiveAdminA._id.toString(), true, {
+        lockOptions: { ttlMs: 80, acquireTimeoutMs: 2000 },
+        afterOwnershipCheckHook: async () => {
+          await delay(220);
+        },
+      }).then(
+        () => ({ ok: true as const }),
+        (reason: unknown) => ({ ok: false as const, reason }),
+      );
+
+      await delay(95);
+      await setUserActiveAdmin(inactiveAdminA._id.toString(), true, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+      await setUserActiveAdmin(adminB.id, false, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+
+      const staleActivateResult = await staleActivatePromise;
+      expect(staleActivateResult.ok).toBe(false);
+      if (!staleActivateResult.ok) {
+        expect(staleActivateResult.reason).toBeInstanceOf(ConflictError);
+        expect((staleActivateResult.reason as ConflictError).code).toBe('ADMIN_LOCK_EXPIRED');
+      }
+
+      const persistedA = await UserModel.findById(inactiveAdminA._id)
+        .select('+adminFenceToken')
+        .lean()
+        .orFail();
+      expect(persistedA.adminFenceToken).toBeGreaterThanOrEqual(3);
+
+      // Caso 2: activación obsoleta sobre ADMIN activo no lo revive si fue desactivado mientras esperaba
+      await setUserActiveAdmin(adminB.id, true, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+
+      const staleRevivePromise = setUserActiveAdmin(adminB.id, true, {
+        lockOptions: { ttlMs: 80, acquireTimeoutMs: 2000 },
+        afterOwnershipCheckHook: async () => {
+          await delay(200);
+        },
+      }).then(
+        () => ({ ok: true as const }),
+        (reason: unknown) => ({ ok: false as const, reason }),
+      );
+
+      await delay(95);
+      await setUserActiveAdmin(adminB.id, false, {
+        lockOptions: { ttlMs: 1000, acquireTimeoutMs: 2000 },
+      });
+
+      const staleReviveResult = await staleRevivePromise;
+      expect(staleReviveResult.ok).toBe(false);
+      if (!staleReviveResult.ok) {
+        expect(staleReviveResult.reason).toBeInstanceOf(ConflictError);
+        expect((staleReviveResult.reason as ConflictError).code).toBe('ADMIN_LOCK_EXPIRED');
+      }
+
+      await disconnectIsolatedTestDb();
+      await connectIsolatedTestDb(mongoUri!);
+
+      const activeAdmins = await UserModel.find({ role: 'ADMIN', active: true }).lean();
+      expect(activeAdmins).toHaveLength(1);
+      expect(activeAdmins[0]?._id.toString()).toBe(inactiveAdminA._id.toString());
+      expect(await UserModel.findById(adminB.id).orFail()).toMatchObject({ active: false });
+    });
+
     it('operates in manual fallback mode when GEMINI_ENABLED=false or without GEMINI_API_KEY', async () => {
       for (const overrides of [
         {
