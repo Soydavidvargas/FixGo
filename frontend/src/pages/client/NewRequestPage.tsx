@@ -40,6 +40,7 @@ export function NewRequestPage({
   isSubmitting = false,
   error = null,
   createdRequest = null,
+  submissionUncertain = false,
   onFiltersChange,
   onSubmit,
   onRetry,
@@ -110,6 +111,7 @@ export function NewRequestPage({
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submissionUncertain) return;
     const candidate = {
       categoryId,
       serviceId,
@@ -221,7 +223,16 @@ export function NewRequestPage({
         </div>
       </div>
 
-      <ErrorBanner error={error} onRetry={onRetry} />
+      {submissionUncertain ? (
+        <div className="space-y-3">
+          <ErrorBanner error="No pudimos confirmar si tu solicitud se guardó. Revisa el historial antes de enviarla otra vez." />
+          <Button asChild variant="secondary">
+            <Link to="/client/requests">Consultar historial</Link>
+          </Button>
+        </div>
+      ) : (
+        <ErrorBanner error={error} onRetry={onRetry} />
+      )}
 
       {isLoadingCatalog ? (
         <LoadingState label="Cargando categorías, servicios y técnicos..." rows={3} />
@@ -563,7 +574,7 @@ export function NewRequestPage({
                 <Button asChild type="button" variant="secondary">
                   <Link to="/client/requests">Cancelar</Link>
                 </Button>
-                <Button type="submit" size="lg" disabled={isSubmitting}>
+                <Button type="submit" size="lg" disabled={isSubmitting || submissionUncertain}>
                   {isSubmitting ? 'Enviando solicitud...' : 'Confirmar solicitud'}
                 </Button>
               </div>

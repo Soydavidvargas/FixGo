@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ConnectedApp } from '@/app/App';
@@ -147,4 +147,44 @@ it('mantiene la ruta protegida si falla /me y reintenta antes de mostrar el pane
   await actor.click(screen.getByRole('button', { name: /reintentar/i }));
   expect(await screen.findByRole('heading', { name: 'Panel del cliente' })).toBeVisible();
   expect(send.mock.calls.filter(([url]) => url === '/api/v1/me')).toHaveLength(2);
+});
+
+it('mantiene abierto el formulario de catálogo cuando el servidor rechaza un duplicado', async () => {
+  const send = vi.fn<typeof fetch>(async (url, options) => {
+    if (url === '/api/v1/me') {
+      return Response.json({ id: 'admin', name: 'Admin QA', role: 'ADMIN', active: true });
+    }
+    if (url === '/api/v1/admin/categories' && options?.method === 'POST') {
+      return Response.json(
+        { code: 'DUPLICATE_KEY', message: 'La categoría ya existe.' },
+        { status: 409 },
+      );
+    }
+    return Response.json([]);
+  });
+  vi.stubGlobal('fetch', send);
+  const actor = userEvent.setup();
+  renderAt('/admin/catalog');
+  await actor.click(await screen.findByRole('button', { name: 'Nueva categoría' }));
+  const dialog = within(screen.getByRole('dialog'));
+  await actor.type(dialog.getByLabelText('Nombre'), 'Plomería QA');
+  await actor.type(dialog.getByLabelText('Descripción'), 'Categoría de prueba');
+  await actor.click(dialog.getByRole('button', { name: 'Guardar categoría' }));
+  expect(await dialog.findByText('La categoría ya existe.')).toBeVisible();
+  expect(dialog.getByLabelText('Nombre')).toHaveValue('Plomería QA');
+  expect(send.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+});
+
+it('la primera lectura administrativa rechazada por sesión revocada vuelve al login', async () => {
+  const send = vi.fn<typeof fetch>(async (url) => {
+    if (url === '/api/v1/me') {
+      return Response.json({ id: 'admin', name: 'Admin QA', role: 'ADMIN', active: true });
+    }
+    return Response.json({ code: 'UNAUTHORIZED', message: 'Sesión revocada.' }, { status: 401 });
+  });
+  vi.stubGlobal('fetch', send);
+  renderAt('/admin');
+  await waitFor(() => expect(window.location.pathname).toBe('/login'));
+  expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: 'Panel administrativo' })).not.toBeInTheDocument();
 });

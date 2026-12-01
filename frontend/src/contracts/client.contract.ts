@@ -98,6 +98,7 @@ export interface NewRequestPageProps {
   isSubmitting?: boolean;
   error?: ApiError | string | null;
   createdRequest?: ServiceRequestDto | null;
+  submissionUncertain?: boolean;
   onFiltersChange?: (filters: {
     categoryId: string;
     departmentCode: string;

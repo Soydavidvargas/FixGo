@@ -107,6 +107,14 @@ export function ClientNewRequestRoute() {
     filters.departmentCode,
     filters.municipalityCode,
   );
+  const failure = submit.error;
+  const submissionUncertain = !!(
+    failure &&
+    (failure.kind === 'network' ||
+      failure.kind === 'invalid-response' ||
+      failure.kind === 'aborted' ||
+      (failure.status ?? 0) >= 500)
+  );
 
   return (
     <NewRequestPage
@@ -116,7 +124,12 @@ export function ClientNewRequestRoute() {
       isAiDisabled
       isLoadingCatalog={categories.status === 'loading' || options.status === 'loading'}
       isSubmitting={submit.busy}
-      error={selectionError ?? submit.error?.message ?? categories.error ?? options.error}
+      submissionUncertain={submissionUncertain}
+      error={
+        submissionUncertain
+          ? null
+          : (selectionError ?? submit.error?.message ?? categories.error ?? options.error)
+      }
       createdRequest={created}
       onFiltersChange={(next) => {
         setSelectionError(null);
@@ -135,7 +148,7 @@ export function ClientNewRequestRoute() {
         municipalityCode,
         address,
       }) => {
-        if (created) return;
+        if (created || submissionUncertain) return;
         setSelectionError(null);
         const validService = options.data?.services.some(
           (service) =>

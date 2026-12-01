@@ -10,7 +10,7 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 - **Sprint 2 (Backend, persistencia y lógica de negocio)** integrado en `develop`, con recomendación de aceptación condicional del backend en modo manual.
   - `45` de `54` requisitos implementados y verificados. `SEC-07` se resolvió y se verificó con las pruebas de concurrencia y las dos regresiones independientes en MongoDB.
   - **IA / Gemini API (`GEMINI_ENABLED=false`)**: deshabilitada por defecto en esta entrega; la plataforma opera íntegramente mediante selección manual sin llamadas externas hasta que el propietario confirme la revocación de la clave anterior (`RNF-005` / `SEC-08`) y provea una clave privada válida con cuota autorizada (`RF-011`).
-- **Sprint 3 (Frontend React/Vite/TS)**: Trasladado y pendiente de inicio (`PB-12..PB-17`, incluyendo `RF-012`, `RN-011` y `RNF-006`).
+- **Sprint 3 (Frontend React/Vite/TS)** integrado en `develop`, con aceptación técnica condicional del MVP local en modo manual.
 - **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: Pendiente (`PB-18..PB-20`, incluyendo `RNF-002`, `RNF-007`, `RNF-010` y `RNF-013`).
 
 ---
@@ -24,6 +24,7 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 - [docs/BACKLOG.md](docs/BACKLOG.md): estado por sprint y traslado de requisitos a Sprint 3 y Sprint 4.
 - [docs/qa/TRACEABILITY_MATRIX.md](docs/qa/TRACEABILITY_MATRIX.md): matriz de los `54` requisitos.
 - [Dictamen de aceptación del Sprint 2](docs/qa/SPRINT2_FINAL_ACCEPTANCE.md)
+- [Aceptación técnica y arranque local del Sprint 3](docs/qa/SPRINT3_TECHNICAL_ACCEPTANCE.md)
 - [Respaldo y recuperación de MongoDB](docs/MONGODB_RECOVERY.md)
 - [AGENTS.md](AGENTS.md): reglas obligatorias para agentes.
 
@@ -64,4 +65,4 @@ FIXGO_VERIFY_SPRINT2_BACKEND_FIXES=1
 - `backend/src/{config,controllers,errors,middlewares,models,modules,routes,scripts,services,validators}`: API REST `@fixgo/backend`.
 - `backend/tests/{unit,integration,helpers}`: pruebas unitarias, de integración, contrato OpenAPI y aceptación.
 - `docs/{ai,qa}` y `docs/BACKLOG.md`: bitácoras multiagente, auditorías QA/seguridad y trazabilidad.
-- `frontend/`: planificado para Sprint 3 (`PB-12..PB-17`).
+- `frontend/` contiene el workspace web y las integraciones de los tres roles.
