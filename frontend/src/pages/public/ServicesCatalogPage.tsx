@@ -168,7 +168,9 @@ export function ServicesCatalogPage({
                           <Badge variant="secondary">{categoryName}</Badge>
                         </div>
                         <CardTitle className="text-base">{service.name}</CardTitle>
-                        <CardDescription>{service.description}</CardDescription>
+                        <CardDescription>
+                          {service.description ?? 'Servicio disponible bajo solicitud en FixGo.'}
+                        </CardDescription>
                       </CardHeader>
                       <CardContent>
                         <Button asChild variant="secondary" size="sm" className="w-full">

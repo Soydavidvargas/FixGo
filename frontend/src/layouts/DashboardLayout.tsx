@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -13,6 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { BrandLogo } from '@/components/domain/BrandLogo';
+import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contracts/auth.contract';
@@ -62,10 +63,25 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const items = ROLE_NAV[role];
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
-    navigate('/login');
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    setLogoutError(null);
+    try {
+      await logout();
+      navigate('/login');
+    } catch (err) {
+      setLogoutError(
+        err instanceof Error && err.message.trim().length > 0
+          ? err.message
+          : 'No pudimos cerrar tu sesión. Intenta nuevamente.',
+      );
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   return (
@@ -122,10 +138,11 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
             variant="secondary"
             size="sm"
             className="w-full justify-start"
+            disabled={isLoggingOut}
             onClick={() => void handleLogout()}
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Cerrar sesión</span>
+            <span>{isLoggingOut ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
           </Button>
         </div>
       </aside>
@@ -148,10 +165,11 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
               variant="ghost"
               size="sm"
               aria-label="Cerrar sesión"
+              disabled={isLoggingOut}
               onClick={() => void handleLogout()}
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Salir</span>
+              <span className="hidden sm:inline">{isLoggingOut ? 'Saliendo...' : 'Salir'}</span>
             </Button>
           </div>
         </header>
@@ -160,6 +178,12 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
           id="main-content"
           className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-8"
         >
+          <ErrorBanner
+            error={logoutError}
+            title="Error al cerrar sesión"
+            onRetry={() => void handleLogout()}
+            className="mb-6"
+          />
           {children ?? <Outlet />}
         </main>
       </div>

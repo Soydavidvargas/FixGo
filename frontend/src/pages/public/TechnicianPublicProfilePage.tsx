@@ -60,10 +60,23 @@ export function TechnicianPublicProfilePage({
       ? reviews.reduce((sum, item) => sum + item.rating, 0) / reviews.length
       : null;
 
-  const deptName = getDepartmentName(technician.departmentCode);
-  const muniName = getMunicipalityName(technician.municipalityCode);
-  const locationText =
-    muniName && muniName !== deptName ? `${muniName}, ${deptName}` : deptName;
+  const hasLocation = Boolean(technician.departmentCode || technician.municipalityCode);
+  const deptName = technician.departmentCode ? getDepartmentName(technician.departmentCode) : '';
+  const muniName = technician.municipalityCode
+    ? getMunicipalityName(technician.municipalityCode)
+    : '';
+  const locationText = !hasLocation
+    ? 'Ubicación aún no registrada'
+    : muniName && deptName && muniName !== deptName
+      ? `Cobertura en ${muniName}, ${deptName}`
+      : `Cobertura en ${muniName || deptName}`;
+
+  const availabilityLabel =
+    technician.available === undefined
+      ? 'Perfil por completar'
+      : technician.available
+        ? 'Disponible para solicitudes'
+        : 'No disponible';
 
   return (
     <div className="space-y-8 pb-8">
@@ -83,15 +96,15 @@ export function TechnicianPublicProfilePage({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={technician.available ? 'success' : 'outline'}>
-                    {technician.available ? 'Disponible para solicitudes' : 'No disponible'}
+                  <Badge variant={technician.available === true ? 'success' : 'outline'}>
+                    {availabilityLabel}
                   </Badge>
                   {averageRating !== null ? (
                     <span className="inline-flex items-center gap-1.5 text-sm font-medium text-on-surface">
                       <RatingStars rating={averageRating} />
                       <span className="tabular-nums">
-                        {averageRating.toFixed(1)} ({reviews.length}{' '}
-                        {reviews.length === 1 ? 'reseña' : 'reseñas'})
+                        {averageRating.toFixed(1)} · {reviews.length}{' '}
+                        {reviews.length === 1 ? 'reseña visible' : 'reseñas visibles'}
                       </span>
                     </span>
                   ) : null}
@@ -101,7 +114,7 @@ export function TechnicianPublicProfilePage({
                 </h1>
                 <p className="inline-flex items-center gap-1.5 text-sm text-on-surface-variant">
                   <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>Cobertura en {locationText}</span>
+                  <span>{locationText}</span>
                 </p>
               </div>
             </div>
@@ -150,13 +163,19 @@ export function TechnicianPublicProfilePage({
               <li>2. Confirma tu ubicación y envía la solicitud.</li>
               <li>3. Haz seguimiento de estado desde tu panel de cliente.</li>
             </ol>
-            <Button asChild className="w-full" size="lg" disabled={!technician.available}>
-              <Link to={`/client/requests/new?technicianId=${encodeURIComponent(technician.id)}`}>
-                {technician.available
-                  ? 'Solicitar servicio con este técnico'
+            {technician.available === true ? (
+              <Button asChild className="w-full" size="lg">
+                <Link to={`/client/requests/new?technicianId=${encodeURIComponent(technician.id)}`}>
+                  Solicitar servicio con este técnico
+                </Link>
+              </Button>
+            ) : (
+              <Button type="button" className="w-full" size="lg" disabled>
+                {technician.available === undefined
+                  ? 'Perfil profesional por completar'
                   : 'Técnico no disponible'}
-              </Link>
-            </Button>
+              </Button>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -164,7 +183,7 @@ export function TechnicianPublicProfilePage({
       {/* Public Reviews */}
       <section aria-labelledby="reviews-heading" className="space-y-4">
         <h2 id="reviews-heading" className="text-xl font-bold text-on-surface">
-          Opiniones de clientes ({reviews.length})
+          Reseñas mostradas ({reviews.length})
         </h2>
 
         {reviews.length === 0 ? (
@@ -180,9 +199,11 @@ export function TechnicianPublicProfilePage({
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between gap-2">
                     <RatingStars rating={review.rating} />
-                    <span className="text-xs text-on-surface-variant">
-                      {new Date(review.createdAt).toLocaleDateString('es-CO')}
-                    </span>
+                    {review.createdAt ? (
+                      <span className="text-xs text-on-surface-variant">
+                        {new Date(review.createdAt).toLocaleDateString('es-CO')}
+                      </span>
+                    ) : null}
                   </div>
                 </CardHeader>
                 <CardContent>

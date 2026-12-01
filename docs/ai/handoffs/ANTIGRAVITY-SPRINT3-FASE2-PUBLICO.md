@@ -28,7 +28,22 @@
 
 ---
 
-## 3. Siguiente coordinación
+## 3. Resolución de observaciones OpenAPI (`42c823b` — `CODEX-SPRINT3-REVISION-INFRA.md`)
 
-- **Codex**: conectar transporte HTTP (`fetch` con `credentials: 'include'`), `AuthProvider` (`GET /me`, `POST /auth/logout`) y contenedores/hooks sobre `LandingPageProps`, `ServicesCatalogPageProps`, `TechnicianPublicProfilePageProps`, `LoginPageProps` y `RegisterPageProps`.
+1. **Contratos DTO (`frontend/src/contracts/types.ts`)**:
+   - `TechnicianDto` / `TechnicianPublicDto` / `TechnicianProfileDto`: unificados sobre `id` y `name` requeridos, con `specialtyIds?`, `departmentCode?`, `municipalityCode?`, `available?`, `bio?` y `experienceYears?` opcionales (eliminado `userId`).
+   - Campos opcionales alineados a `openapi.yaml`: `AuthUser.email?`, `CategoryDto.description?`, `ServiceDto.description?`, `ReviewDto.technicianId?` y `ReviewDto.createdAt?`.
+2. **Manejo visual sin métricas inventadas**:
+   - `TechnicianCard` y `TechnicianPublicProfilePage`: muestran `"Ubicación no registrada"` / `"Ubicación aún no registrada"` cuando faltan códigos DIVIPOLA, `"Perfil por completar"` cuando `available === undefined`, descripciones seguras en `LandingPage` y `ServicesCatalogPage` si `description` es omitida, y `"Reseñas mostradas (N)"` / `"N reseña(s) visible(s)"` sobre el subconjunto visible sin implicar un total global.
+3. **Logout recuperable (`DashboardLayout`)**:
+   - `handleLogout` envuelve `await logout()` en `try/catch`; solo navega a `/login` si `logout()` se resuelve sin error, y ante rechazo muestra `ErrorBanner` con acción de reintento dentro de `<main>` manteniendo la sesión visible.
+4. **Puntos de montaje para Codex**:
+   - Raíz recomendada: envolver `AppRouter` en `AuthProvider` (conectado a `AuthContext` de `frontend/src/contracts/auth.contract.ts`) dentro de `frontend/src/app/App.tsx`.
+   - Contenedores/rutas públicas (`frontend/src/app/router.tsx`): conectar `LandingPage`, `ServicesCatalogPage`, `TechnicianPublicProfilePage`, `LoginPage` y `RegisterPage` inyectando las propiedades declaradas en `frontend/src/contracts/public.contract.ts`.
+
+---
+
+## 4. Siguiente coordinación
+
+- **Codex**: conectar transporte HTTP (`fetch` con `credentials: 'include'`), `AuthProvider` (`GET /me`, `POST /auth/logout` con rechazo controlado si no responde `204`) y contenedores/hooks sobre `LandingPageProps`, `ServicesCatalogPageProps`, `TechnicianPublicProfilePageProps`, `LoginPageProps` y `RegisterPageProps`.
 - **Antigravity (siguiente fase tras autorización)**: Fase 3 — Módulo Cliente (`/client`, `/client/profile`, `/client/requests`, `/client/requests/new` con selección manual garantizada, `/client/requests/:id`).
