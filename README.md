@@ -11,7 +11,7 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
   - `45` de `54` requisitos implementados y verificados. `SEC-07` se resolvió y se verificó con las pruebas de concurrencia y las dos regresiones independientes en MongoDB.
   - **IA / Gemini API (`GEMINI_ENABLED=false`)**: deshabilitada por defecto en esta entrega; la plataforma opera íntegramente mediante selección manual sin llamadas externas hasta que el propietario confirme la revocación de la clave anterior (`RNF-005` / `SEC-08`) y provea una clave privada válida con cuota autorizada (`RF-011`).
 - **Sprint 3 (Frontend React/Vite/TS)** integrado en `develop`, con aceptación técnica condicional del MVP local en modo manual.
-- **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: Pendiente (`PB-18..PB-20`, incluyendo `RNF-002`, `RNF-007`, `RNF-010` y `RNF-013`).
+- **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: candidato local de backend y QA en `sprint4/backend-release`. Idempotencia y pruebas locales verificadas. Pendientes verificaciones operativas y de accesibilidad para publicación.
 
 ---
 
@@ -26,6 +26,8 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 - [Dictamen de aceptación del Sprint 2](docs/qa/SPRINT2_FINAL_ACCEPTANCE.md)
 - [Aceptación técnica y arranque local del Sprint 3](docs/qa/SPRINT3_TECHNICAL_ACCEPTANCE.md)
 - [Respaldo y recuperación de MongoDB](docs/MONGODB_RECOVERY.md)
+- [Manual técnico y preparación de despliegue del Sprint 4](docs/SPRINT4_RELEASE_RUNBOOK.md)
+- [Acta técnica del candidato Sprint 4](docs/qa/SPRINT4_TECHNICAL_ACCEPTANCE.md)
 - [AGENTS.md](AGENTS.md): reglas obligatorias para agentes.
 
 ---

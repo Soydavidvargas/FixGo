@@ -1,0 +1,14 @@
+# FixGo · Evidencia técnica de privacidad RNF-013
+
+| Datos | Finalidad y acceso |
+| --- | --- |
+| Nombre, correo, hash de credencial, rol, cuenta activa y fecha de consentimiento | Registro, autenticación, comunicación operativa y control de acceso. El titular puede consultar su cuenta. Administradores autorizados gestionan cuentas sin acceso al hash mediante la API. |
+| Sesión revocable, identificador y fechas | Validar cada petición y revocar al cerrar sesión o desactivar. Las sesiones vencidas se eliminan por TTL. El navegador recibe una cookie HttpOnly. |
+| Perfil profesional, especialidades, municipio, disponibilidad, experiencia y reseñas | Búsqueda, asignación y calificación. Se muestra una proyección pública de perfiles elegibles. Los textos publicados deben limitarse al servicio. |
+| Solicitud, descripción, municipio, dirección exacta y estados | Prestación del servicio e integridad del historial. Ve la dirección el cliente propietario y el administrador autorizado. El técnico asignado la ve después de una aceptación. El catálogo y los perfiles públicos carecen del campo de dirección. |
+| Huella de clave, huella del cuerpo y vencimiento | Recuperación de la respuesta original durante 24 h y prevención de duplicados. La clave original se mantiene fuera de MongoDB y logs. Los metadatos se conservan con el historial. |
+| Logs técnicos y respaldos | Diagnóstico y recuperación. Los logs omiten parámetros de consulta, cuerpos, dirección y secretos de sesión. Los respaldos requieren acceso restringido y pueden contener datos personales. |
+
+El consentimiento se registra en el alta. La desactivación preserva el historial y revoca el acceso. El titular puede actualizar su nombre. Los cambios restantes, la supresión y la oposición se tramitan por una vía de titulares que Operación debe definir y probar. Cuando haya un deber de conservación, se evalúa restricción de acceso, minimización o disociación del dato. La revocación de consentimiento y la supresión se analizan por finalidad, obligación y registro aplicable.
+
+Como condición operativa, el responsable debe aprobar el aviso de privacidad, los canales de consultas y reclamos, la verificación de identidad, el plazo de respuesta, la retención por clase de dato, los controles de operadores y el ciclo de borrado en copias. El historial, los logs y respaldos carecen de un período de conservación aprobado. Los traslados a proveedores requieren revisar región, condiciones y base jurídica. El análisis se limita a evidencia técnica. [Ley 1581 de 2012, arts. 4, 8, 9, 14–18 y 26](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981) · [SIC · Aviso y políticas de tratamiento](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/politicas-de-tratamiento-de-datos-personales)

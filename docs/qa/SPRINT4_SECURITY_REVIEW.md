@@ -1,0 +1,17 @@
+# FixGo · Auditoría de seguridad del candidato Sprint 4
+
+**Alcance local.** Se revisaron los cambios posteriores al Sprint 3, los controles relevantes del backend y el flujo Chromium de los tres roles. MongoDB fue efímero y los datos sintéticos. Gemini permaneció deshabilitado.
+
+| Control | Evidencia y resultado |
+| --- | --- |
+| Autenticación, cookies y revocación | Integración HTTP con cuentas activas, expiración de sesiones, logout, revocación y rechazo de roles incorrectos. Suite y carga con configuración de producción verificaron `HttpOnly`, `Secure` y `SameSite=Lax`. Chromium verificó que desactivar la cuenta invalida la sesión existente. |
+| CORS y CSRF | Origen de frontend configurado y credenciales habilitadas. La suite verifica rechazo de orígenes no autorizados y de mutaciones autenticadas sin origen en modo producción. Corresponde validar el proxy HTTPS real antes de publicar. |
+| XSS y entradas | Revisión del renderizado React y de la frontera Zod para cuerpos, identificadores y consultas. No se hallaron usos de HTML no confiable en los módulos revisados. Helmet entrega `nosniff`. La CSP del documento HTML depende del host frontend y queda por validar. |
+| Límites de datos y peticiones | Cuerpo JSON de hasta 32 KiB y error estándar en la suite. Límite de intentos en login y recomendaciones. El limitador actual reside en memoria e identifica IP a partir de la topología configurada. |
+| Autorización y privacidad | Roles, titularidad, ausencia del hash en las respuestas, reseña única, transición inválida y proyección de dirección antes y después de aceptación. Los datos privados del cliente no se mandan a Gemini. |
+| SEC-07 | Se mantuvieron las regresiones previas con MongoDB para concurrencia administrativa, escrituras obsoletas y protección del último administrador activo. El delta no altera ese servicio. |
+| Idempotencia | Inserción e índice único parcial en el documento de solicitud. Correlación por cliente y comparación de huellas. Repetición concurrente, conflicto, vencimiento, mismo encabezado en un titular distinto, rol incorrecto y pérdida del 201 probados. |
+| Errores, logs y caché | 400/403/404/413/500 con esquema de error y sin detalles internos. El API usa `Cache-Control: no-store`. Una regresión confirma que los logs de acceso omiten rutas y consultas sin filtrar. También se omiten la clave idempotente, el error crudo de arranque y las credenciales. |
+| Dependencias y Git | `npm audit` detectó un aviso crítico transitivo en el árbol de desarrollo. Se cambió exclusivamente `cross-spawn` de 7.0.6 a 7.1.2 y luego se repitieron `npm ci`, auditoría completa y auditoría de producción. Ambas reportaron cero avisos. La inspección de archivos versionados y el diff no identificaron archivos .env privados ni respaldos. [Aviso GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m) |
+
+**Pendientes para publicación.** SEC-08 continúa como riesgo operativo alto mientras el propietario no confirme la revocación de la clave de Gemini previamente expuesta. Permanecen pendientes el TLS y las cookies reales de Vercel/Render, comprobar IP y rate limiting a través de ambos proxies, verificar políticas de caché y CSP en el host web y aprobar conservación de datos y respaldos. El alcance revisado no dejó defectos críticos o altos abiertos en el código. [Manual de despliegue](../SPRINT4_RELEASE_RUNBOOK.md) · [Evidencia técnica RNF-013](SPRINT4_PRIVACY.md)
