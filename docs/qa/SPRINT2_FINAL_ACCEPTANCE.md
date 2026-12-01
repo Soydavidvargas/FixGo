@@ -1,5 +1,16 @@
 # Informe de Auditoría y Aceptación Final del Sprint 2
 
+## Dictamen independiente del 1 de diciembre de 2026
+
+**Cierre pendiente.** El candidato `8a79716` ya está integrado en `develop@65619aa` desde `92b0bd3`. Se conservaron los commits de QA y la prueba de aceptación coincide con `8fa30fe`.
+
+- Pasaron `npm ci`, lint, typecheck, build y 109 pruebas de 17 archivos con MongoDB aislado. Cobertura de líneas 86,61 % y de ramas 80,97 %.
+- Las 29 operaciones del contrato pasaron la suite. OpenAPI se leyó en UTF-8 estricto y las 13 rutas JSON devolvieron HTTP 413 con el esquema Error ante un cuerpo excesivo. DIVIPOLA rechazó códigos inexistentes e incompatibles. La selección manual devolvió HTTP 200 sin crear una solicitud ni intentar conexiones externas.
+- La matriz tiene 44 requisitos verificados, 6 parciales, 3 pendientes y 1 bloqueado. `RF-021` queda parcial y `SEC-07` abierto con gravedad alta por revisión de código. El adaptador Gemini real sigue aplazado y la revocación de la clave expuesta sigue sin confirmar (`SEC-08`). Frontend queda para Sprint 3 y rendimiento y despliegue para Sprint 4.
+- Corregir `SEC-07` y verificar la regresión antes de aceptar el backend como base del Sprint 3. No se inició el frontend.
+
+## Informe provisional del 27 de noviembre de 2026
+
 - **Fecha**: 27 de noviembre de 2026
 - **Commit evaluado**: `8a79716` (`8a79716f6ecbf6e8be5fba3e18e203fa851dc44c`) en rama `sprint2/backend` (`CODEX-02-entrega/worktrees/backend`)
 - **Base de comparación**: `develop@7e7ebe0` y pruebas independientes de Codex `sprint2/qa-ai@8fa30fe`
