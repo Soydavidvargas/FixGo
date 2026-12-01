@@ -1,0 +1,84 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
+import { describe, expect, it, vi } from 'vitest';
+import { AppRouter } from '@/app/router';
+import { AuthContext, DEFAULT_AUTH_VALUE, type AuthContextValue } from '@/contracts/auth.contract';
+
+function renderAtRoute(route: string, authValue: AuthContextValue = DEFAULT_AUTH_VALUE) {
+  return render(
+    <AuthContext.Provider value={authValue}>
+      <MemoryRouter initialEntries={[route]}>
+        <AppRouter />
+      </MemoryRouter>
+    </AuthContext.Provider>,
+  );
+}
+
+describe('Layouts, Role Guards & TRD §07 Routing', () => {
+  it('renders PublicLayout with skip link and mobile menu toggle', async () => {
+    const user = userEvent.setup();
+    renderAtRoute('/');
+
+    expect(screen.getByRole('link', { name: 'Ir al contenido principal' })).toHaveAttribute(
+      'href',
+      '#main-content',
+    );
+    expect(screen.getByRole('heading', { name: 'Tu hogar, en buenas manos' })).toBeInTheDocument();
+
+    const menuButton = screen.getByRole('button', { name: 'Abrir menú' });
+    await user.click(menuButton);
+    expect(screen.getByRole('navigation', { name: 'Menú móvil' })).toBeInTheDocument();
+  });
+
+  it('redirects unauthenticated users from protected role routes to /login', () => {
+    renderAtRoute('/client');
+    expect(screen.getByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+  });
+
+  it('redirects mismatched roles to their own home dashboard', () => {
+    renderAtRoute('/admin', {
+      status: 'authenticated',
+      user: {
+        id: 'u1',
+        name: 'Camila Cliente',
+        email: 'camila@example.com',
+        role: 'CLIENT',
+        active: true,
+      },
+      refreshSession: async () => undefined,
+      logout: async () => undefined,
+    });
+
+    expect(screen.getByRole('heading', { name: 'Panel del cliente' })).toBeInTheDocument();
+  });
+
+  it('renders role dashboard navigation and triggers logout cleanly', async () => {
+    const user = userEvent.setup();
+    const logout = vi.fn().mockResolvedValue(undefined);
+
+    renderAtRoute('/technician/requests', {
+      status: 'authenticated',
+      user: {
+        id: 't1',
+        name: 'Carlos Técnico',
+        email: 'carlos@example.com',
+        role: 'TECHNICIAN',
+        active: true,
+      },
+      refreshSession: async () => undefined,
+      logout,
+    });
+
+    expect(screen.getByRole('heading', { name: 'Solicitudes recibidas' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Navegación Técnico' })).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole('button', { name: /cerrar sesión/i })[0]!);
+    expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders 404 NotFoundPage on unknown routes', () => {
+    renderAtRoute('/ruta-inexistente');
+    expect(screen.getByText('Página no encontrada')).toBeInTheDocument();
+  });
+});

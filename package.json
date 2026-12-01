@@ -4,20 +4,26 @@
   "version": "0.1.0",
   "description": "FixGo backend and workspace monorepo",
   "workspaces": [
-    "backend"
+    "backend",
+    "frontend"
   ],
   "engines": {
     "node": ">=22.0.0"
   },
   "scripts": {
     "dev": "npm run dev --workspace=@fixgo/backend",
+    "dev:frontend": "npm run dev --workspace=@fixgo/frontend",
     "build": "npm run build --workspace=@fixgo/backend",
+    "build:frontend": "npm run build --workspace=@fixgo/frontend",
     "start": "npm run start --workspace=@fixgo/backend",
     "typecheck": "npm run typecheck --workspace=@fixgo/backend",
+    "typecheck:frontend": "npm run typecheck --workspace=@fixgo/frontend",
     "lint": "npm run lint --workspace=@fixgo/backend",
+    "lint:frontend": "npm run lint --workspace=@fixgo/frontend",
     "format": "npm run format --workspace=@fixgo/backend",
     "format:check": "npm run format:check --workspace=@fixgo/backend",
     "test": "npm run test --workspace=@fixgo/backend",
+    "test:frontend": "npm run test --workspace=@fixgo/frontend",
     "test:unit": "npm run test:unit --workspace=@fixgo/backend",
     "test:integration": "npm run test:integration --workspace=@fixgo/backend",
     "test:coverage": "npm run test:coverage --workspace=@fixgo/backend",
