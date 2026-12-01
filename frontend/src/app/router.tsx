@@ -3,7 +3,10 @@ import { ProtectedRoute, RoleRoute } from '@/app/guards';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-import { PlaceholderPage } from '@/pages/PlaceholderPage';
+import { AdminCatalogPage } from '@/pages/admin/AdminCatalogPage';
+import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
+import { AdminRequestsPage } from '@/pages/admin/AdminRequestsPage';
+import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { ClientDashboardPage } from '@/pages/client/ClientDashboardPage';
 import { ClientProfilePage } from '@/pages/client/ClientProfilePage';
 import { ClientRequestDetailPage } from '@/pages/client/ClientRequestDetailPage';
@@ -52,54 +55,10 @@ export function AppRouter() {
         {/* Admin routes (TRD §07) */}
         <Route element={<RoleRoute allowedRoles={['ADMIN']} />}>
           <Route element={<DashboardLayout role="ADMIN" />}>
-            <Route
-              path="/admin"
-              element={
-                <PlaceholderPage
-                  title="Panel administrativo"
-                  description="Métricas operativas reales de usuarios, técnicos y solicitudes."
-                  phaseLabel="Fase 5 · Administración"
-                  routePath="/admin"
-                  stitchRef="02"
-                />
-              }
-            />
-            <Route
-              path="/admin/users"
-              element={
-                <PlaceholderPage
-                  title="Gestión de usuarios"
-                  description="Activa o desactiva cuentas protegiendo siempre al último administrador activo."
-                  phaseLabel="Fase 5 · Administración"
-                  routePath="/admin/users"
-                  stitchRef="03"
-                />
-              }
-            />
-            <Route
-              path="/admin/catalog"
-              element={
-                <PlaceholderPage
-                  title="Catálogo de categorías y servicios"
-                  description="Administra categorías y servicios sin eliminación física de históricos."
-                  phaseLabel="Fase 5 · Administración"
-                  routePath="/admin/catalog"
-                  stitchRef="01"
-                />
-              }
-            />
-            <Route
-              path="/admin/requests"
-              element={
-                <PlaceholderPage
-                  title="Supervisión de solicitudes"
-                  description="Consulta global por estado y categoría con trazabilidad de historial."
-                  phaseLabel="Fase 5 · Administración"
-                  routePath="/admin/requests"
-                  stitchRef="04"
-                />
-              }
-            />
+            <Route path="/admin" element={<AdminDashboardPage />} />
+            <Route path="/admin/users" element={<AdminUsersPage />} />
+            <Route path="/admin/catalog" element={<AdminCatalogPage />} />
+            <Route path="/admin/requests" element={<AdminRequestsPage />} />
           </Route>
         </Route>
       </Route>
