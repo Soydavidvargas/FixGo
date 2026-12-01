@@ -9,6 +9,10 @@ import { ClientProfilePage } from '@/pages/client/ClientProfilePage';
 import { ClientRequestDetailPage } from '@/pages/client/ClientRequestDetailPage';
 import { ClientRequestsPage } from '@/pages/client/ClientRequestsPage';
 import { NewRequestPage } from '@/pages/client/NewRequestPage';
+import { TechnicianDashboardPage } from '@/pages/technician/TechnicianDashboardPage';
+import { TechnicianProfilePage } from '@/pages/technician/TechnicianProfilePage';
+import { TechnicianRequestDetailPage } from '@/pages/technician/TechnicianRequestDetailPage';
+import { TechnicianRequestsPage } from '@/pages/technician/TechnicianRequestsPage';
 import { LandingRoute, LoginRoute, RegisterRoute, ServicesRoute, TechnicianRoute } from './publicRoutes';
 
 export function AppRouter() {
@@ -38,54 +42,10 @@ export function AppRouter() {
         {/* Technician routes (TRD §07) */}
         <Route element={<RoleRoute allowedRoles={['TECHNICIAN']} />}>
           <Route element={<DashboardLayout role="TECHNICIAN" />}>
-            <Route
-              path="/technician"
-              element={
-                <PlaceholderPage
-                  title="Panel operativo del técnico"
-                  description="Disponibilidad actual, solicitudes pendientes y trabajos activos."
-                  phaseLabel="Fase 4 · Técnico"
-                  routePath="/technician"
-                  stitchRef="20 / 21"
-                />
-              }
-            />
-            <Route
-              path="/technician/profile"
-              element={
-                <PlaceholderPage
-                  title="Perfil profesional"
-                  description="Configura tus especialidades activas, municipio DIVIPOLA, experiencia y disponibilidad."
-                  phaseLabel="Fase 4 · Técnico"
-                  routePath="/technician/profile"
-                  stitchRef="23"
-                />
-              }
-            />
-            <Route
-              path="/technician/requests"
-              element={
-                <PlaceholderPage
-                  title="Solicitudes recibidas"
-                  description="Acepta, rechaza o gestiona las órdenes asignadas."
-                  phaseLabel="Fase 4 · Técnico"
-                  routePath="/technician/requests"
-                  stitchRef="24"
-                />
-              }
-            />
-            <Route
-              path="/technician/requests/:id"
-              element={
-                <PlaceholderPage
-                  title="Detalle y ejecución de trabajo"
-                  description="Progreso de solicitud, historial y dirección privada desbloqueada tras aceptación."
-                  phaseLabel="Fase 4 · Técnico"
-                  routePath="/technician/requests/:id"
-                  stitchRef="22"
-                />
-              }
-            />
+            <Route path="/technician" element={<TechnicianDashboardPage />} />
+            <Route path="/technician/profile" element={<TechnicianProfilePage />} />
+            <Route path="/technician/requests" element={<TechnicianRequestsPage />} />
+            <Route path="/technician/requests/:id" element={<TechnicianRequestDetailPage />} />
           </Route>
         </Route>
 
