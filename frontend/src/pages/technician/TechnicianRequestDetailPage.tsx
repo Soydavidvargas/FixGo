@@ -105,9 +105,9 @@ export function TechnicianRequestDetailPage({
                 : 'Fecha de creación sin informar'}
             </span>
           </div>
-          <CardTitle className="text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight text-on-surface leading-snug">
             {service?.name ?? `Servicio ${request.serviceId}`}
-          </CardTitle>
+          </h1>
           <CardDescription>Detalle y ejecución de trabajo</CardDescription>
         </CardHeader>
 

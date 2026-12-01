@@ -151,11 +151,15 @@ export function TechnicianProfilePage({
                     >
                       <Checkbox
                         id={checkboxId}
+                        aria-labelledby={`${checkboxId}-label`}
                         checked={checked}
                         onCheckedChange={() => toggleSpecialty(cat.id)}
                       />
                       <span className="space-y-0.5">
-                        <span className="block text-sm font-semibold text-on-surface">
+                        <span
+                          id={`${checkboxId}-label`}
+                          className="block text-sm font-semibold text-on-surface"
+                        >
                           {cat.name}
                         </span>
                         {cat.description ? (
@@ -252,7 +256,11 @@ export function TechnicianProfilePage({
 
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface-container-low p-4">
               <div>
-                <Label htmlFor="tech-profile-available" className="text-sm font-semibold">
+                <Label
+                  id="tech-profile-available-label"
+                  htmlFor="tech-profile-available"
+                  className="text-sm font-semibold"
+                >
                   Disponible para nuevas solicitudes
                 </Label>
                 <p className="text-xs text-on-surface-variant">
@@ -261,6 +269,7 @@ export function TechnicianProfilePage({
               </div>
               <Switch
                 id="tech-profile-available"
+                aria-labelledby="tech-profile-available-label"
                 checked={available}
                 onCheckedChange={(checked) => setDraft((prev) => ({ ...prev, available: checked }))}
               />

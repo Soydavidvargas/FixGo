@@ -101,7 +101,11 @@ export function TechnicianDashboardPage({
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <Label htmlFor="tech-availability-switch" className="text-base font-semibold">
+              <Label
+                id="tech-availability-label"
+                htmlFor="tech-availability-switch"
+                className="text-base font-semibold"
+              >
                 Disponibilidad para recibir solicitudes
               </Label>
               <Badge variant={profile?.available ? 'success' : 'outline'}>
@@ -114,6 +118,7 @@ export function TechnicianDashboardPage({
           </div>
           <Switch
             id="tech-availability-switch"
+            aria-labelledby="tech-availability-label"
             checked={Boolean(profile?.available)}
             disabled={isTogglingAvailability || !onToggleAvailability}
             onCheckedChange={(checked) => {

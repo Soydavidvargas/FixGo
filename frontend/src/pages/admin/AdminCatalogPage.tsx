@@ -412,8 +412,15 @@ export function AdminCatalogPage({
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-surface-container-low p-3">
-              <Label htmlFor="cat-active">Categoría activa</Label>
-              <Switch id="cat-active" checked={catActive} onCheckedChange={setCatActive} />
+              <Label id="cat-active-label" htmlFor="cat-active">
+                Categoría activa
+              </Label>
+              <Switch
+                id="cat-active"
+                aria-labelledby="cat-active-label"
+                checked={catActive}
+                onCheckedChange={setCatActive}
+              />
             </div>
 
             <DialogFooter>
@@ -485,8 +492,15 @@ export function AdminCatalogPage({
             </div>
 
             <div className="flex items-center justify-between rounded-xl bg-surface-container-low p-3">
-              <Label htmlFor="svc-active">Servicio activo</Label>
-              <Switch id="svc-active" checked={svcActive} onCheckedChange={setSvcActive} />
+              <Label id="svc-active-label" htmlFor="svc-active">
+                Servicio activo
+              </Label>
+              <Switch
+                id="svc-active"
+                aria-labelledby="svc-active-label"
+                checked={svcActive}
+                onCheckedChange={setSvcActive}
+              />
             </div>
 
             <DialogFooter>

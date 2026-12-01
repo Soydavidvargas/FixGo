@@ -8,10 +8,18 @@ export interface EmptyStateProps {
   description: string;
   action?: ReactNode;
   icon?: ReactNode;
+  headingAs?: 'h1' | 'h2' | 'h3';
   className?: string;
 }
 
-export function EmptyState({ title, description, action, icon, className }: EmptyStateProps) {
+export function EmptyState({
+  title,
+  description,
+  action,
+  icon,
+  headingAs: Heading = 'h3',
+  className,
+}: EmptyStateProps) {
   return (
     <Card className={cn('border-dashed bg-surface-container-low/50', className)}>
       <CardContent className="flex flex-col items-center justify-center px-6 py-10 text-center">
@@ -21,7 +29,7 @@ export function EmptyState({ title, description, action, icon, className }: Empt
         >
           {icon ?? <Inbox className="h-6 w-6" />}
         </div>
-        <h3 className="text-base font-semibold text-on-surface">{title}</h3>
+        <Heading className="text-base font-semibold text-on-surface">{title}</Heading>
         <p className="mt-1.5 max-w-md text-sm text-on-surface-variant">{description}</p>
         {action ? <div className="mt-5">{action}</div> : null}
       </CardContent>

@@ -260,11 +260,16 @@ export function RegisterPage({ onSubmit, isSubmitting = false, error = null }: R
                   id="reg-consent"
                   checked={consent}
                   onCheckedChange={(checked) => setConsent(checked === true)}
+                  aria-labelledby="reg-consent-label"
                   aria-required="true"
                   aria-invalid={Boolean(fieldErrors.consent)}
                   aria-describedby={fieldErrors.consent ? 'reg-consent-error' : undefined}
                 />
-                <Label htmlFor="reg-consent" className="text-xs leading-5 text-on-surface-variant">
+                <Label
+                  id="reg-consent-label"
+                  htmlFor="reg-consent"
+                  className="text-xs leading-5 text-on-surface-variant"
+                >
                   Acepto el tratamiento de mis datos personales conforme a la Ley 1581 de 2012 de
                   Colombia exclusivamente para la gestión de servicios en FixGo.
                 </Label>

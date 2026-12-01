@@ -124,9 +124,9 @@ export function ClientRequestDetailPage({
                 : 'Fecha de creación sin informar'}
             </span>
           </div>
-          <CardTitle className="text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight text-on-surface leading-snug">
             {service?.name ?? `Solicitud de servicio ${request.serviceId}`}
-          </CardTitle>
+          </h1>
           <CardDescription>
             Técnico asignado: {technician?.name ?? request.technicianId}
           </CardDescription>

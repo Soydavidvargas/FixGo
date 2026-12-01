@@ -68,7 +68,7 @@ export function AdminDashboardPage({
 
       <p className="text-xs text-on-surface-variant">
         Los indicadores mostrados corresponden exclusivamente a métricas reales registradas por el
-        servidor (`GET /admin/metrics`).
+        servidor.
       </p>
 
       {/* Quick Admin Modules (Stitch 02) */}

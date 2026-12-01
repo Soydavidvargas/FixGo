@@ -45,10 +45,10 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
         : 'No disponible';
 
   return (
-    <Card className="flex h-full flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]">
+    <Card className="flex h-full min-w-0 flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]">
       <CardHeader className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-2.5">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <div
               aria-hidden="true"
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
