@@ -1,5 +1,7 @@
 # Informe de Auditoría y Aceptación Final del Sprint 2
 
+**Decisión del Product Owner, 1 de diciembre de 2026.** Sprint 2 aceptado condicionalmente en modo manual. Se autoriza el inicio del Sprint 3 desde `develop@3a2fdf4`. Gemini permanece deshabilitado. La confirmación de revocación de la clave expuesta y la autorización del piloto real quedan pendientes del Product Owner. [Preparación del Sprint 3](../ai/handoffs/CODEX-SPRINT3-FASE0.md).
+
 ## Verificación final de SEC-07 del 1 de diciembre de 2026
 
 **Se recomienda la aceptación condicional del Sprint 2 para el backend en modo manual.** El candidato `a923701` y las pruebas independientes quedaron integrados en `develop@f6d6b7a`. Ese árbol coincide con el verificado en QA.
