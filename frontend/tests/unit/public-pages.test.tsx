@@ -209,4 +209,56 @@ describe('Sprint 3 Phase 2 — Public Module Pages & Components', () => {
       consent: true,
     });
   });
+
+  it('handles minimal OpenAPI DTOs without invented metrics when optional fields are omitted', () => {
+    const minimalTech: TechnicianDto = {
+      id: 'tech-min',
+      name: 'Diana Marcela Ruiz',
+    };
+    const minimalCategories: CategoryDto[] = [
+      {
+        id: 'cat-min',
+        name: 'Pintura',
+        slug: 'pintura',
+        active: true,
+      },
+    ];
+    const minimalServices: ServiceDto[] = [
+      {
+        id: 'svc-min',
+        categoryId: 'cat-min',
+        name: 'Pintura interior',
+        active: true,
+      },
+    ];
+    const minimalReviews: ReviewDto[] = [
+      {
+        id: 'rev-min',
+        rating: 4,
+      },
+    ];
+
+    render(
+      <MemoryRouter>
+        <ServicesCatalogPage
+          categories={minimalCategories}
+          services={minimalServices}
+          technicians={[minimalTech]}
+        />
+        <TechnicianPublicProfilePage
+          technician={minimalTech}
+          categories={minimalCategories}
+          reviews={minimalReviews}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getAllByText('Diana Marcela Ruiz')).toHaveLength(2);
+    expect(screen.getByText('Ubicación no registrada')).toBeInTheDocument();
+    expect(screen.getByText('Ubicación aún no registrada')).toBeInTheDocument();
+    expect(screen.getAllByText('Perfil por completar')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Perfil profesional por completar' })).toBeDisabled();
+    expect(screen.getByRole('heading', { name: 'Reseñas mostradas (1)' })).toBeInTheDocument();
+    expect(screen.getByText('Servicio disponible bajo solicitud en FixGo.')).toBeInTheDocument();
+  });
 });

@@ -95,8 +95,8 @@ it('muestra un perfil público parcial sin sugerir disponibilidad ni métricas',
   );
   renderAt('/technicians/tech-1');
   expect(await screen.findByRole('heading', { name: 'Técnico QA' })).toBeVisible();
-  expect(screen.getByText('Cobertura sin informar')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Disponibilidad sin informar' })).toBeDisabled();
+  expect(screen.getByText('Ubicación aún no registrada')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Perfil profesional por completar' })).toBeDisabled();
   expect(await screen.findByText('Aún no hay reseñas públicas')).toBeVisible();
   expect(screen.queryByText(/promedio|años de experiencia/i)).not.toBeInTheDocument();
 });

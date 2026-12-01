@@ -58,9 +58,23 @@ export function TechnicianPublicProfilePage({
     .map((id) => categoryMap.get(id))
     .filter((name): name is string => Boolean(name));
 
-  const deptName = getDepartmentName(technician.departmentCode);
-  const muniName = getMunicipalityName(technician.municipalityCode);
-  const locationText = muniName && muniName !== deptName ? `${muniName}, ${deptName}` : deptName;
+  const hasLocation = Boolean(technician.departmentCode || technician.municipalityCode);
+  const deptName = technician.departmentCode ? getDepartmentName(technician.departmentCode) : '';
+  const muniName = technician.municipalityCode
+    ? getMunicipalityName(technician.municipalityCode)
+    : '';
+  const locationText = !hasLocation
+    ? 'Ubicación aún no registrada'
+    : muniName && deptName && muniName !== deptName
+      ? `Cobertura en ${muniName}, ${deptName}`
+      : `Cobertura en ${muniName || deptName}`;
+
+  const availabilityLabel =
+    technician.available === undefined
+      ? 'Perfil por completar'
+      : technician.available
+        ? 'Disponible para solicitudes'
+        : 'No disponible';
 
   return (
     <div className="space-y-8 pb-8">
@@ -80,12 +94,8 @@ export function TechnicianPublicProfilePage({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant={technician.available ? 'success' : 'outline'}>
-                    {technician.available === undefined
-                      ? 'Disponibilidad sin informar'
-                      : technician.available
-                        ? 'Disponible para solicitudes'
-                        : 'No disponible'}
+                  <Badge variant={technician.available === true ? 'success' : 'outline'}>
+                    {availabilityLabel}
                   </Badge>
                 </div>
                 <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
@@ -93,11 +103,7 @@ export function TechnicianPublicProfilePage({
                 </h1>
                 <p className="inline-flex items-center gap-1.5 text-sm text-on-surface-variant">
                   <MapPin className="h-4 w-4 text-primary" aria-hidden="true" />
-                  <span>
-                    {technician.departmentCode
-                      ? `Cobertura en ${locationText}`
-                      : 'Cobertura sin informar'}
-                  </span>
+                  <span>{locationText}</span>
                 </p>
               </div>
             </div>
@@ -146,17 +152,17 @@ export function TechnicianPublicProfilePage({
               <li>2. Confirma tu ubicación y envía la solicitud.</li>
               <li>3. Haz seguimiento de estado desde tu panel de cliente.</li>
             </ol>
-            {technician.available ? (
+            {technician.available === true ? (
               <Button asChild className="w-full" size="lg">
                 <Link to={`/client/requests/new?technicianId=${encodeURIComponent(technician.id)}`}>
                   Solicitar servicio con este técnico
                 </Link>
               </Button>
             ) : (
-              <Button className="w-full" size="lg" disabled>
-                {technician.available === false
-                  ? 'Técnico no disponible'
-                  : 'Disponibilidad sin informar'}
+              <Button type="button" className="w-full" size="lg" disabled>
+                {technician.available === undefined
+                  ? 'Perfil profesional por completar'
+                  : 'Técnico no disponible'}
               </Button>
             )}
           </CardContent>
@@ -166,7 +172,9 @@ export function TechnicianPublicProfilePage({
       {/* Public Reviews */}
       <section aria-labelledby="reviews-heading" className="space-y-4">
         <h2 id="reviews-heading" className="text-xl font-bold text-on-surface">
-          Opiniones de clientes
+          {isLoadingReviews || reviewsError
+            ? 'Reseñas públicas'
+            : `Reseñas mostradas (${reviews.length})`}
         </h2>
 
         {isLoadingReviews ? <LoadingState label="Cargando reseñas..." rows={2} /> : null}

@@ -26,9 +26,23 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
     .map((id) => categoryMap.get(id))
     .filter((name): name is string => Boolean(name));
 
-  const deptName = getDepartmentName(technician.departmentCode);
-  const muniName = getMunicipalityName(technician.municipalityCode);
-  const locationLabel = muniName && muniName !== deptName ? `${muniName}, ${deptName}` : deptName;
+  const hasLocation = Boolean(technician.departmentCode || technician.municipalityCode);
+  const deptName = technician.departmentCode ? getDepartmentName(technician.departmentCode) : '';
+  const muniName = technician.municipalityCode
+    ? getMunicipalityName(technician.municipalityCode)
+    : '';
+  const locationLabel = !hasLocation
+    ? 'Ubicación no registrada'
+    : muniName && deptName && muniName !== deptName
+      ? `${muniName}, ${deptName}`
+      : muniName || deptName;
+
+  const availabilityLabel =
+    technician.available === undefined
+      ? 'Perfil por completar'
+      : technician.available
+        ? 'Disponible'
+        : 'No disponible';
 
   return (
     <Card className="flex h-full flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]">
@@ -47,19 +61,16 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
               </h3>
               <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-on-surface-variant">
                 <MapPin className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                <span className="truncate">
-                  {technician.departmentCode ? locationLabel : 'Cobertura sin informar'}
-                </span>
+                <span className="truncate">{locationLabel}</span>
               </p>
             </div>
           </div>
 
-          <Badge variant={technician.available ? 'success' : 'outline'} className="shrink-0">
-            {technician.available === undefined
-              ? 'Disponibilidad sin informar'
-              : technician.available
-                ? 'Disponible'
-                : 'No disponible'}
+          <Badge
+            variant={technician.available === true ? 'success' : 'outline'}
+            className="shrink-0"
+          >
+            {availabilityLabel}
           </Badge>
         </div>
 

@@ -1,6 +1,6 @@
 # Sprint 3 · Autenticación y módulo público conectados
 
-La rama `sprint3/frontend-integration` preserva `ee26d2d` y `42c823b`. Incorporó `develop@ab119fa` por `bf99b6c` y las vistas públicas de Antigravity `f63ac98` por `297b7cf`. Las conexiones se hicieron sobre esas vistas y sus guardas. La rama `develop` no se modificó durante este trabajo.
+La rama `sprint3/frontend-integration` preserva `ee26d2d` y `42c823b`. La conexión funcional está en `b8fc813` y se sincronizó con `develop@2ad754d`, incluida la corrección de Antigravity `02e2934`. La sincronización conservó las vistas, sus estados de datos incompletos y el reintento de cierre de sesión. El perfil muestra el número de reseñas visibles cuando se han cargado, sin presentar un promedio ni un total general.
 
 ## Entrega
 
@@ -12,7 +12,7 @@ La rama `sprint3/frontend-integration` preserva `ee26d2d` y `42c823b`. Incorpor�
 ## Evidencia
 
 - `npm ci --offline --no-audit --no-fund`, lint, typecheck y build de frontend y backend completados sin cambios de dependencias.
-- Vitest/V8 aprobó 40 pruebas en 7 archivos, incluidas 3 de integración HTTP con el cliente frontend, Express y MongoDB efímero. Cobertura frontend de líneas 89,64 %, ramas 80,11 %, sentencias 87,68 % y funciones 86,60 %.
+- Vitest/V8 aprobó 42 pruebas en 7 archivos, incluidas 3 de integración HTTP con el cliente frontend, Express y MongoDB efímero. Cobertura frontend de líneas 89,73 %, ramas 80,81 %, sentencias 87,45 % y funciones 86,19 %.
 - La verificación cubrió cookie HttpOnly y revocación, acceso por roles, cuenta desactivada, registro y navegación de interfaz en jsdom, errores HTTP, cancelación de consultas obsoletas, catálogo activo, perfil de técnico parcial, filtros DIVIPOLA y respuesta manual con Gemini deshabilitado. MongoDB de desarrollo quedó fuera de las pruebas.
 
 ## Siguiente entrega

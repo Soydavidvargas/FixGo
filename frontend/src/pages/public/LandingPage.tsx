@@ -178,7 +178,9 @@ export function LandingPage({
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
                     <CardTitle>{category.name}</CardTitle>
-                    <CardDescription>{category.description}</CardDescription>
+                    <CardDescription>
+                      {category.description ?? 'Descripción sin publicar.'}
+                    </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <Button asChild variant="secondary" className="w-full">

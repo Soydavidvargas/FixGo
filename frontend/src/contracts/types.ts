@@ -50,12 +50,7 @@ export type TechnicianPublicDto = TechnicianDto;
 export type TechnicianProfileDto = TechnicianDto;
 
 export type RequestStatus =
-  | 'PENDING'
-  | 'ACCEPTED'
-  | 'IN_PROGRESS'
-  | 'COMPLETED'
-  | 'REJECTED'
-  | 'CANCELLED';
+  'PENDING' | 'ACCEPTED' | 'IN_PROGRESS' | 'COMPLETED' | 'REJECTED' | 'CANCELLED';
 
 export interface RequestStatusHistoryItem {
   status: RequestStatus;

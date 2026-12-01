@@ -142,7 +142,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
             onClick={() => void handleLogout()}
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Cerrar sesión</span>
+            <span>{isLoggingOut ? 'Cerrando sesión...' : 'Cerrar sesión'}</span>
           </Button>
         </div>
       </aside>
@@ -169,7 +169,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
               onClick={() => void handleLogout()}
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
-              <span className="hidden sm:inline">Salir</span>
+              <span className="hidden sm:inline">{isLoggingOut ? 'Saliendo...' : 'Salir'}</span>
             </Button>
           </div>
         </header>
@@ -178,7 +178,12 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
           id="main-content"
           className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-8"
         >
-          <ErrorBanner error={logoutError} />
+          <ErrorBanner
+            error={logoutError}
+            title="Error al cerrar sesión"
+            onRetry={() => void handleLogout()}
+            className="mb-6"
+          />
           {children ?? <Outlet />}
         </main>
       </div>

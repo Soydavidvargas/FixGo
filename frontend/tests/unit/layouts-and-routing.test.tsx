@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRouter } from '@/app/router';
 import { AuthContext, DEFAULT_AUTH_VALUE, type AuthContextValue } from '@/contracts/auth.contract';
+import { ApiFailure } from '@/lib/apiClient';
 
 function renderAtRoute(route: string, authValue: AuthContextValue = DEFAULT_AUTH_VALUE) {
   return render(
@@ -75,6 +76,31 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
 
     await user.click(screen.getAllByRole('button', { name: /cerrar sesión/i })[0]!);
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows recoverable ErrorBanner and stays in dashboard when logout fails', async () => {
+    const user = userEvent.setup();
+    const logout = vi.fn().mockRejectedValue(new ApiFailure('network'));
+
+    renderAtRoute('/technician/requests', {
+      status: 'authenticated',
+      user: {
+        id: 't2',
+        name: 'Lucía Técnica',
+        role: 'TECHNICIAN',
+        active: true,
+      },
+      refreshSession: async () => undefined,
+      logout,
+    });
+
+    await user.click(screen.getAllByRole('button', { name: /cerrar sesión/i })[0]!);
+
+    expect(logout).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Error al cerrar sesión')).toBeInTheDocument();
+    expect(screen.getByText('No fue posible conectar con FixGo.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Solicitudes recibidas' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
   });
 
   it('renders 404 NotFoundPage on unknown routes', () => {
