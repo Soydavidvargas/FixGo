@@ -2,17 +2,21 @@
 
 ## Instalación local
 
-Usa Node.js 22 o 24 LTS, npm 11, PowerShell y Docker Desktop desde la raíz del worktree. Para un equipo nuevo, arranca MongoDB con `docker compose -p fixgo up -d --wait mongodb`. En un equipo con datos, usa el contenedor `fixgo-mongodb` y su volumen existentes. Configura `backend/.env` desde `backend/.env.example` con `PORT=3000`, `MONGODB_URI=mongodb://127.0.0.1:27017/fixgo`, `APP_ORIGIN=http://localhost:5173` y un `JWT_SECRET` aleatorio de al menos 32 caracteres. Mantén `GEMINI_ENABLED=false` y deja vacíos el modelo y la clave.
+Usa Node.js 22 o 24 LTS, npm 11, PowerShell y Docker Desktop desde la raíz del worktree. Para un equipo nuevo, arranca MongoDB con `docker compose -p fixgo up -d --wait mongodb`. En un equipo con datos, usa el contenedor `fixgo-mongodb` y su volumen existentes. Si el archivo privado falta, copia la plantilla de la raíz con `Copy-Item .env.example backend/.env`. Configura ahí `PORT=3000`, `MONGODB_URI=mongodb://127.0.0.1:27017/fixgo`, `APP_ORIGIN=http://localhost:5173` y reemplaza el valor de ejemplo de `JWT_SECRET` por uno aleatorio de al menos 32 caracteres. Mantén `GEMINI_ENABLED=false` y deja vacíos el modelo y la clave. Git ignora `backend/.env`.
 
 ```powershell
 npm.cmd ci
 npm.cmd run seed
-# Aprovisionar ADMIN solo para una nueva instalación. Usar ADMIN_* de proceso.
-npm.cmd run create-admin
 npm.cmd run dev
 ```
 
-En una segunda terminal de la misma carpeta ejecuta `npm.cmd run dev:frontend` y abre `http://localhost:5173`. Comprueba `Invoke-RestMethod http://127.0.0.1:3000/api/v1/health`. La inicialización repetible añade tres categorías y doce servicios. Conserva las credenciales en el entorno privado. [Arranque local detallado](qa/SPRINT3_TECHNICAL_ACCEPTANCE.md)
+Usa una segunda terminal de la misma carpeta para iniciar Vite con el puerto exacto que admite `APP_ORIGIN`.
+
+```powershell
+npm.cmd run dev --workspace=@fixgo/frontend -- --host localhost --port 5173 --strictPort
+```
+
+Abre `http://localhost:5173` y en otra terminal comprueba `Invoke-RestMethod http://127.0.0.1:3000/api/v1/health`. El frontend usa `/api/v1` por defecto. El seed repetible añade tres categorías y doce servicios. Para una instalación nueva, provisiona el administrador con `npm.cmd run create-admin` y las variables privadas de proceso `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD`. Retíralas del proceso al terminar. [Arranque local detallado](qa/SPRINT3_TECHNICAL_ACCEPTANCE.md)
 
 ## Arquitectura, datos y API
 
@@ -44,3 +48,12 @@ Desde la raíz del monorepo define en Render `npm ci --include=dev && npm run bu
 Para Vercel, instala desde la raíz, ejecuta `npm run build:frontend` y publica `frontend/dist`. Configura `VITE_API_BASE_URL=/api/v1`. Declara primero la reescritura `/api/:path*` hacia `https://<servicio-render>/api/:path*`, y después la regla de navegación SPA hacia `/index.html`. Verifica que el proxy preserve el `Origin` del navegador y devuelva `Set-Cookie` del API como cookie del sitio visible, con `HttpOnly`, `Secure`, `SameSite=Lax` y sin `Domain`. Evita el caché compartido de respuestas autenticadas. Las llamadas desde el navegador al dominio independiente de Render someterían la cookie a las restricciones de terceros. [Vercel · reescrituras](https://vercel.com/docs/routing/rewrites)
 
 Antes de publicar, verifica HTTPS, el proxy, el origen de las mutaciones, logout, revocación, `Set-Cookie`, ausencia de datos privados en registros y cachés, origen efectivo para rate limiting y cierre por SIGTERM durante una solicitud. Una ruta a través de dos proxies requiere confirmar que `trust proxy=1` identifica al cliente y que la cabecera reenviada se sanea. El limitador actual usa memoria por instancia. Las pruebas productivas y un eventual limitador compartido dependen de la topología autorizada.
+
+## Checklist de publicación
+
+| Responsable | Comprobación pendiente en staging autorizado | Evidencia para aprobar |
+| --- | --- | --- |
+| Operación · Atlas | Confirmar región, nivel, base separada y controles de red. Limitar el acceso al usuario `readWrite` de esa base y al egreso aprobado de Render. | Health con URI privada y TLS, sin datos de desarrollo. Confirmar índice parcial único de solicitudes, TTL de sesiones, seed autorizado y respaldo restaurado en una base aparte. Comparar conteos e índices y acordar RPO, RTO y reversión. |
+| Operación · Render | Fijar commit, versión de Node, comandos de build y arranque, `PORT` del host y health. Configurar `APP_ORIGIN` HTTPS, secretos privados, `ENABLE_SWAGGER=false` y `GEMINI_ENABLED=false`. | Health 200 detrás del proxy, reinicio con persistencia y cierre ordenado por SIGTERM. Logs sin credenciales ni datos personales. Validar IP cliente y rate limiting en la topología real. |
+| Antigravity y Operación · Vercel | Publicar el build `frontend/dist` y verificar el orden de las reglas. `/api/*` debe llegar a Render, las rutas de la SPA deben poder recargarse y `VITE_API_BASE_URL` debe ser relativo. | HTTPS y cookie de mismo origen con `Secure`, `HttpOnly` y `SameSite=Lax`. Confirmar login, logout, sesión revocada, mutación de origen rechazado, CSP del frontend y ausencia de caché compartido para respuestas del API. |
+| QA y Product Owner | Validar recorridos de los tres roles, selección manual, creación idempotente, accesibilidad y carga en el entorno real. Revisar consentimiento, retención, condiciones del proveedor y reversión antes de cambiar tráfico. | Evidencia del staging autorizado y dictamen explícito de publicación. Véanse los [seis pendientes](ai/handoffs/CODEX-SPRINT4-CONSOLIDACION.md#requisitos-aún-no-verificados). |

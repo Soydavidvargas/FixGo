@@ -11,7 +11,7 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
   - `45` de `54` requisitos implementados y verificados. `SEC-07` se resolvió y se verificó con las pruebas de concurrencia y las dos regresiones independientes en MongoDB.
   - **IA / Gemini API (`GEMINI_ENABLED=false`)**: deshabilitada por defecto en esta entrega; la plataforma opera íntegramente mediante selección manual sin llamadas externas hasta que el propietario confirme la revocación de la clave anterior (`RNF-005` / `SEC-08`) y provea una clave privada válida con cuota autorizada (`RF-011`).
 - **Sprint 3 (Frontend React/Vite/TS)** integrado en `develop`, con aceptación técnica condicional del MVP local en modo manual.
-- **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: candidato local de backend y QA en `sprint4/backend-release`. Idempotencia y pruebas locales verificadas. Pendientes verificaciones operativas y de accesibilidad para publicación.
+- **Sprint 4 (Rendimiento, despliegue y seguridad operativa)**: entrega técnica local consolidada para operación manual. Idempotencia y pruebas locales verificadas. Pendientes verificaciones operativas y de accesibilidad para publicación.
 
 ---
 
@@ -34,16 +34,17 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 
 ## Ejecución local del backend (`@fixgo/backend`)
 
-1. Copiar `.env.example` a `.env` (no versionar `.env`) y configurar `MONGODB_URI`, `JWT_SECRET` (mínimo 32 caracteres) y `APP_ORIGIN`. Mantener `GEMINI_ENABLED=false` y `GEMINI_API_KEY` vacía mientras no exista clave autorizada.
-2. Iniciar MongoDB local (por ejemplo con `docker compose up -d mongodb`).
+1. Si falta el archivo privado, copiar `.env.example` de la raíz a `backend/.env` y configurar `MONGODB_URI`, `JWT_SECRET` (mínimo 32 caracteres) y `APP_ORIGIN`. Mantener `GEMINI_ENABLED=false` y `GEMINI_API_KEY` vacía.
+2. Para una instalación nueva, iniciar MongoDB con `docker compose -p fixgo up -d --wait mongodb`. Para una instalación existente, usar su contenedor y volumen.
 3. Instalar dependencias y ejecutar scripts desde la raíz:
 
 ```bash
-npm ci --offline --no-audit --no-fund
+npm ci
 npm run seed          # Carga idempotente de 3 categorías y 12 servicios
-npm run create-admin  # Aprovisionamiento controlado de cuenta ADMIN
 npm run dev           # Backend en desarrollo
 ```
+
+Para el alta inicial de ADMIN, ejecuta `npm run create-admin` con `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el entorno privado del proceso. En otra terminal inicia el frontend según el [manual técnico](docs/SPRINT4_RELEASE_RUNBOOK.md#instalación-local).
 
 ### Scripts de calidad y verificación
 
