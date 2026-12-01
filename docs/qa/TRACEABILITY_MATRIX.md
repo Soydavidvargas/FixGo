@@ -1,6 +1,6 @@
 # Matriz de trazabilidad de los Sprints 2 y 3
 
-Aceptación técnica de Sprint 3 sobre `develop@5f63bc4` · SRS v1.0 · De 54 requisitos y reglas, 46 están implementados y verificados, 4 parciales, 2 pendientes del Sprint 4 y 2 bloqueados por dependencias externas. [Acta técnica](SPRINT3_TECHNICAL_ACCEPTANCE.md) · [Dictamen del Sprint 2](SPRINT2_FINAL_ACCEPTANCE.md).
+Cierre condicional del Sprint 3 sobre el candidato funcional y visual `ee29d34` · SRS v1.0 · De 54 requisitos y reglas, 47 están implementados y verificados, 3 parciales, 2 pendientes del Sprint 4 y 2 bloqueados por dependencias externas. [Acta técnica](SPRINT3_TECHNICAL_ACCEPTANCE.md) · [Dictamen del Sprint 2](SPRINT2_FINAL_ACCEPTANCE.md).
 
 ## Requisitos funcionales
 
@@ -40,7 +40,7 @@ Aceptación técnica de Sprint 3 sobre `develop@5f63bc4` · SRS v1.0 · De 54 re
 | RNF-003 | API · PB-07 a PB-11 | HTTP-01 cada escritura admite datos válidos | HTTP-02 tipos incorrectos, campos extra, límites y referencias inválidas | IMPLEMENTADO Y VERIFICADO | Escrituras validadas con Zod y casos negativos de campos, tipos o referencias. |
 | RNF-004 | API · PB-07 a PB-11 | PRIV-01 acceso y proyección para actor autorizado | PRIV-02 recurso ajeno, sesión revocada, técnico sin aceptación | IMPLEMENTADO Y VERIFICADO | Propiedad, rol, usuario activo, sesiones revocadas y privacidad de dirección verificados. |
 | RNF-005 | Código y configuración · PB-10 / PB-11 | OPS-03 clave leída por componente de servidor | OPS-04 ausencia en código cliente, repositorio, respuesta y logs | BLOQUEADO | El frontend no almacena JWT ni expone una clave del proveedor. El Product Owner debe confirmar la revocación de la clave expuesta y aprovisionar una nueva de forma privada. |
-| RNF-006 | Navegador · PB-12 | UI-01 completar flujo a 360 px | UI-02 detectar desborde y controles cortados a 360 px | PARCIAL | Chromium comprobó sin desborde horizontal el alta cliente, el detalle técnico y el panel administrativo a 360 px. Falta revisar el resto de pantallas y estados. |
+| RNF-006 | Navegador · PB-12 | UI-01 completar flujo a 360 px | UI-02 detectar desborde y controles cortados a 360 px | IMPLEMENTADO Y VERIFICADO | Auditoría visual de 19 rutas en cinco anchos, 95 evaluaciones sin desbordamiento tras los ajustes. Chromium repitió el recorrido de los tres roles sobre el candidato integrado. Véase el informe visual. |
 | RNF-007 | Rendimiento · PB-18 | OPS-05 p95 <2 s con 20 usuarios concurrentes, excluida IA | OPS-06 p95 ≥2 s hace fallar la comprobación | PENDIENTE SPRINT 4 | Falta medir p95 inferior a 2 s con 20 usuarios concurrentes, excluyendo IA, en un entorno representativo. |
 | RNF-008 | Unidad / API · PB-10 | AI-01 y AI-07 respuesta válida dentro del plazo | AI-07–AI-10 fallback al vencer o fallar proveedor | IMPLEMENTADO Y VERIFICADO | Límite de 15 s, catálogo lento, cancelación local y fallback verificados. |
 | RNF-009 | Revisión y pruebas · PB-06 a PB-11 | CODE-01 módulos testeables en puntos de entrada normales | CODE-02 detectar duplicación o acoplamiento que rompa aislamiento | IMPLEMENTADO Y VERIFICADO | Módulos, middlewares y servicios reutilizados en montaje y pruebas. |

@@ -1,8 +1,16 @@
 # FixGo · Aceptación técnica del Sprint 3
 
-**1 de diciembre de 2026.** Candidato funcional `5f63bc4` integrado por avance rápido en `develop` desde `dde440b`. Se preservó el trabajo visual de Antigravity hasta `2135d00` y su sincronización `658cfb9`. Las rutas usan los servicios reales por medio de los contratos entregados. Los ajustes de componentes y la evidencia visual que aún no tienen commit se conservan en el worktree de UI para revisión separada.
+**1 de diciembre de 2026.** Candidato funcional `5f63bc4` integrado por avance rápido en `develop` desde `dde440b`. Se preservó el trabajo visual de Antigravity hasta `2135d00` y su sincronización `658cfb9`. Las rutas usan los servicios reales por medio de los contratos entregados. El cierre del candidato visual se registra a continuación.
 
-**Dictamen técnico:** aceptación condicional del MVP local en modo manual. Se verificó el flujo cliente–técnico–administrador. Quedan pendientes la idempotencia de solicitudes, la validación móvil completa, el piloto real de Gemini, la confirmación de revocación de la clave expuesta y las verificaciones del Sprint 4. Esta evidencia corresponde al entorno local.
+**Dictamen técnico:** aceptación condicional del MVP local en modo manual. Se verificó el flujo cliente–técnico–administrador. Quedan pendientes la idempotencia de solicitudes, el piloto real de Gemini, la confirmación de revocación de la clave expuesta y las verificaciones del Sprint 4. Esta evidencia corresponde al entorno local.
+
+## Cierre condicional del Sprint 3
+
+El candidato visual `ee29d34` conserva el código funcional y añade ajustes de maquetación, encabezados y nombres accesibles. La revisión del delta con `4a36371` confirmó que el backend, los hooks, los servicios API y la reconciliación de solicitudes permanecen intactos. La [auditoría visual](SPRINT3_VISUAL_ACCEPTANCE.md) documenta 95 evaluaciones de 19 rutas en cinco anchos. Codex revisó el delta y una muestra de las 38 capturas, y ejecutó Chromium sobre el build combinado.
+
+La verificación aprobó lint, typecheck y build de ambos workspaces, 66/66 pruebas frontend, 113/113 backend, las 29 operaciones OpenAPI y el recorrido Chromium de los tres roles con MongoDB aislado y Gemini deshabilitado. Cobertura de líneas y ramas respectivamente: frontend 77,76 % y 68,15 %, backend 87,44 % y 82,61 %.
+
+**Dictamen final del Sprint 3.** Cerrado condicionalmente para el MVP local con selección manual. Se mantienen el riesgo de respuesta 201 perdida hasta integrar idempotencia, la auditoría completa de accesibilidad y los pendientes de rendimiento, HTTPS, privacidad operativa, Gemini y revocación de la clave.
 
 ## Resultado de verificación
 
