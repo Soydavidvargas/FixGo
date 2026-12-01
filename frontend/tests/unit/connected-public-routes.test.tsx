@@ -13,6 +13,18 @@ function renderAt(path: string) {
   return render(<ConnectedApp />);
 }
 
+const requestId = '1234567890abcdef01234567';
+const requestFixture = {
+  id: requestId,
+  clientId: '2234567890abcdef01234567',
+  technicianId: '3234567890abcdef01234567',
+  serviceId: '4234567890abcdef01234567',
+  status: 'PENDING',
+  description: 'Instalación de prueba por revisar',
+  location: { departmentCode: '05', municipalityCode: '05001' },
+  statusHistory: [],
+};
+
 it('conecta el formulario de login con la sesión y reanuda la ruta protegida del rol', async () => {
   const send = vi.fn<typeof fetch>(async (url) => {
     if (url === '/api/v1/me') return Response.json({}, { status: 401 });
@@ -187,4 +199,132 @@ it('la primera lectura administrativa rechazada por sesión revocada vuelve al l
   await waitFor(() => expect(window.location.pathname).toBe('/login'));
   expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
   expect(screen.queryByRole('heading', { name: 'Panel administrativo' })).not.toBeInTheDocument();
+});
+
+it('reconcilia la cancelación rechazada porque la solicitud ya está en ejecución', async () => {
+  const path = '/api/v1/requests/' + requestId;
+  let changed = false;
+  const send = vi.fn<typeof fetch>(async (url, options) => {
+    if (url === '/api/v1/me') {
+      return Response.json({ id: requestFixture.clientId, name: 'Cliente QA', role: 'CLIENT', active: true });
+    }
+    if (url === path + '/status' && options?.method === 'PATCH') {
+      changed = true;
+      return Response.json({ code: 'INVALID_STATE_TRANSITION', message: 'La solicitud ya inició.' }, { status: 409 });
+    }
+    if (url === path) return Response.json({ ...requestFixture, status: changed ? 'IN_PROGRESS' : 'PENDING' });
+    if (String(url).includes('/technicians/')) return Response.json({ id: requestFixture.technicianId, name: 'Técnico QA' });
+    return Response.json([]);
+  });
+  vi.stubGlobal('fetch', send);
+  const actor = userEvent.setup();
+  renderAt('/client/requests/' + requestId);
+  await actor.click(await screen.findByRole('button', { name: 'Cancelar solicitud' }));
+  await actor.click(screen.getByRole('button', { name: 'Sí, cancelar solicitud' }));
+  expect(await screen.findByText('La solicitud ya inició.')).toBeVisible();
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Cancelar solicitud' })).not.toBeInTheDocument());
+  const mutations = send.mock.calls.filter(([url]) => url === path + '/status');
+  expect(mutations).toHaveLength(1);
+  expect(mutations[0]?.[1]?.body).toBe('{"status":"CANCELLED"}');
+});
+
+it('muestra solo solicitudes terminales al filtrar el historial técnico', async () => {
+  const terminal = { ...requestFixture, id: '5234567890abcdef01234567', status: 'COMPLETED', description: 'Solicitud ya terminada' };
+  const send = vi.fn<typeof fetch>(async (url) => {
+    if (url === '/api/v1/me') {
+      return Response.json({ id: 'qa', name: 'Técnico QA', role: 'TECHNICIAN', active: true });
+    }
+    if (String(url).startsWith('/api/v1/requests?')) return Response.json([requestFixture, terminal]);
+    return Response.json([]);
+  });
+  vi.stubGlobal('fetch', send);
+  const actor = userEvent.setup();
+  renderAt('/technician/requests');
+  expect(await screen.findByText(requestFixture.description)).toBeVisible();
+  const filters = screen.getByRole('navigation', { name: 'Filtrar solicitudes de técnico' });
+  await actor.click(within(filters).getByRole('button', { name: 'Historial' }));
+  await waitFor(() => expect(screen.queryByText(requestFixture.description)).not.toBeInTheDocument());
+  expect(await screen.findByText(terminal.description)).toBeVisible();
+  expect(send).toHaveBeenCalledWith('/api/v1/requests?page=1&limit=100', expect.anything());
+});
+
+it('reintenta la consulta administrativa fallida sin fabricar indicadores', async () => {
+  let metricsCalls = 0;
+  const send = vi.fn<typeof fetch>(async (url) => {
+    if (url === '/api/v1/me') {
+      return Response.json({ id: 'qa', name: 'Admin QA', role: 'ADMIN', active: true });
+    }
+    if (url === '/api/v1/admin/metrics') {
+      metricsCalls++;
+      if (metricsCalls === 1) throw new TypeError('Conexión interrumpida');
+      return Response.json({ activeUsers: 12 });
+    }
+    return Response.json([]);
+  });
+  vi.stubGlobal('fetch', send);
+  const actor = userEvent.setup();
+  renderAt('/admin');
+  expect(await screen.findByText('No fue posible conectar con FixGo.')).toBeVisible();
+  const error = screen.getByRole('alert');
+  await actor.click(within(error).getByRole('button', { name: 'Reintentar' }));
+  const metrics = screen.getByRole('region', { name: 'Indicadores operativos reales' });
+  expect(await within(metrics).findByText('12')).toBeVisible();
+  expect(within(metrics).getAllByText('—')).toHaveLength(3);
+  expect(metricsCalls).toBe(2);
+});
+
+it('asigna una clave nueva a una solicitud corregida tras un rechazo explícito', async () => {
+  const category = { id: '6234567890abcdef01234567', name: 'Electricidad QA', slug: 'electricidad-qa', active: true };
+  const service = { id: requestFixture.serviceId, name: 'Revisión QA', categoryId: category.id, active: true };
+  const technician = {
+    id: requestFixture.technicianId,
+    name: 'Técnico QA',
+    specialtyIds: [category.id],
+    departmentCode: '05',
+    municipalityCode: '05001',
+    available: true,
+  };
+  const keys: Array<string | null> = [];
+  const descriptions: string[] = [];
+  const send = vi.fn<typeof fetch>(async (input, options) => {
+    const path = new URL(String(input), 'http://localhost').pathname;
+    if (path === '/api/v1/me') return Response.json({ id: requestFixture.clientId, name: 'Cliente QA', role: 'CLIENT', active: true });
+    if (path === '/api/v1/categories') return Response.json([category]);
+    if (path === '/api/v1/services') return Response.json([service]);
+    if (path === '/api/v1/technicians') return Response.json([technician]);
+    if (path === '/api/v1/requests' && options?.method === 'POST') {
+      keys.push(new Headers(options.headers).get('Idempotency-Key'));
+      descriptions.push(JSON.parse(String(options.body)).description);
+      if (keys.length === 1) {
+        return Response.json({ code: 'TECHNICIAN_UNAVAILABLE', message: 'El técnico no está disponible.' }, { status: 409 });
+      }
+      return Response.json(requestFixture, { status: 201 });
+    }
+    return Response.json([]);
+  });
+  vi.stubGlobal('fetch', send);
+  const actor = userEvent.setup();
+  renderAt('/client/requests/new');
+  await actor.click(await screen.findByRole('button', { name: category.name }));
+  await screen.findByRole('option', { name: service.name });
+  await actor.selectOptions(screen.getByLabelText(/servicio compatible/i), service.id);
+  await actor.type(screen.getByLabelText(/describe qué necesitas/i), 'Instalación de prueba por revisar');
+  await actor.selectOptions(screen.getByLabelText(/departamento/i), '05');
+  await actor.selectOptions(screen.getByLabelText(/municipio/i), '05001');
+  await actor.type(screen.getByLabelText(/dirección exacta/i), 'Dirección ficticia 101');
+  await actor.click(await screen.findByRole('radio', { name: 'Seleccionar técnico' }));
+  await actor.click(screen.getByRole('button', { name: 'Confirmar solicitud' }));
+  expect(await screen.findByText('El técnico no está disponible.')).toBeVisible();
+  expect(keys).toHaveLength(1);
+  await actor.type(screen.getByLabelText(/describe qué necesitas/i), ' después de corregir los datos');
+  await actor.click(screen.getByRole('button', { name: 'Confirmar solicitud' }));
+  expect(await screen.findByText('Solicitud registrada correctamente')).toBeVisible();
+  expect(keys).toHaveLength(2);
+  expect(keys[0]).toMatch(/^[\da-f-]{36}$/i);
+  expect(keys[1]).toMatch(/^[\da-f-]{36}$/i);
+  expect(keys[0]).not.toBe(keys[1]);
+  expect(descriptions).toEqual([
+    'Instalación de prueba por revisar',
+    'Instalación de prueba por revisar después de corregir los datos',
+  ]);
 });
