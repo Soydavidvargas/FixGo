@@ -29,9 +29,9 @@ Actualizado tras la revisión independiente del candidato integrado en `develop`
 
 ---
 
-## Sprint 3 — Interfaz Frontend Web (`TRASLADADO / NO INICIADO`)
+## Sprint 3 — Interfaz Frontend Web (`ACEPTACIÓN TÉCNICA CONDICIONAL`)
 
-Requisitos del producto trasladados explícitamente al Sprint 3 (`React + Vite + TypeScript`, sin iniciar en esta etapa):
+El frontend React/Vite/TypeScript y los recorridos de los tres roles están integrados. La evidencia, la trazabilidad y los puntos pendientes constan en el [acta técnica](qa/SPRINT3_TECHNICAL_ACCEPTANCE.md).
 
 | ID | Alcance y requisitos trasladados |
 |---|---|
