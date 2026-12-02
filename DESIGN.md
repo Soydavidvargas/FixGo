@@ -243,7 +243,7 @@ El prototipo público usa un diseño editorial de escritorio y una composición 
 
 Los tokens viven en `frontend/src/styles/premium.css`; las piezas compartidas del marketplace están en `frontend/src/components/domain/PremiumMarketplace.tsx`. La navegación móvil usa botones con etiquetas, menú desplegable con Escape y accesos inferiores para clientes autenticados en las vistas públicas. Las ilustraciones no transmiten estados y se ocultan de tecnologías de asistencia. La línea de alcance por interfaz, los recursos y las capturas se documentan en `docs/qa/PREMIUM_PHASE1.md`.
 
-## FixGo Premium · Fases 2 y 3
+## FixGo Premium · v1.1.0
 
 Los tokens definidos en la Fase 1 se aplican también al acceso, el registro y los tres paneles. `globals.css` asigna la paleta a las primitivas de Tailwind y `premium.css` contiene los patrones de composición. La tipografía de titulares usa pesos cercanos a 680–740, medidas fluidas y una pila de fuentes locales.
 
@@ -254,4 +254,4 @@ Los tokens definidos en la Fase 1 se aplican también al acceso, el registro y l
 - **Navegación móvil.** Dock de tres a cinco destinos debajo de 1024 px, con un solo destino activo, margen reservado para acciones y áreas seguras. El aviso de acceso restringido aparece después de volver al panel autorizado.
 - **Accesibilidad.** Foco visible, retorno al disparador al cerrar diálogos, nombres de campos conservados y estados de error anunciados. El movimiento ornamental se desactiva con `prefers-reduced-motion`.
 
-La [matriz y la evidencia de Chromium](docs/qa/PREMIUM_FINAL_ACCEPTANCE.md) relacionan las 26 referencias de diseño con sus rutas y variantes.
+El diseño Premium se incluye en la versión local v1.1.0. La [matriz y la evidencia de Chromium](docs/qa/PREMIUM_FINAL_ACCEPTANCE.md) relacionan las 26 referencias de diseño con sus rutas y variantes.

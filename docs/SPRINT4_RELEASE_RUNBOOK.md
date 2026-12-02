@@ -1,4 +1,6 @@
-# FixGo · Manual técnico y preparación de despliegue
+# FixGo Premium v1.1.0 · Manual técnico
+
+El contrato HTTP conserva su versión 1.0.0 y sus 29 operaciones. Consulta el [checklist de publicación v1.1.0](PUBLICATION_CHECKLIST_V1.1.0.md) y [las evidencias Premium](qa/PREMIUM_FINAL_ACCEPTANCE.md).
 
 ## Instalación local
 

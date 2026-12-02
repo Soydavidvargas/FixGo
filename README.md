@@ -1,8 +1,17 @@
-# FixGo
+# FixGo Premium v1.1.0
 
 Plataforma colombiana de servicios a domicilio (electricidad, plomería y mantenimiento). Monorepo con npm workspaces (`Node.js >= 22`, `TypeScript`, `Express 5`, `Mongoose/MongoDB`, `Zod` y contrato `OpenAPI 3.0.3`).
 
 ---
+
+## FixGo Premium en local
+
+v1.1.0 incorpora las 26 interfaces Premium y opera en modo manual.
+
+- Frontend: http://localhost:5173/
+- Backend: http://127.0.0.1:3000/api/v1/health
+- Swagger local: http://127.0.0.1:3000/api/v1/docs/
+- [Historial de versiones](CHANGELOG.md) · [Matriz y capturas Premium](docs/qa/PREMIUM_FINAL_ACCEPTANCE.md) · [Checklist de publicación](docs/PUBLICATION_CHECKLIST_V1.1.0.md).
 
 ## Estado actual del proyecto
 
@@ -19,7 +28,7 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 
 - [FixGo_SRS_v1.0.pdf](docs/FixGo_SRS_v1.0.pdf): especificación de requisitos.
 - [FixGo_TRD_v1.0.pdf](docs/FixGo_TRD_v1.0.pdf): arquitectura y decisiones técnicas.
-- [DESIGN.md](DESIGN.md) y [FixGo_Mockups_v2.0.pdf](docs/FixGo_Mockups_v2.0.pdf): referencia visual (Sprint 3).
+- [DESIGN.md](DESIGN.md) y [FixGo_Mockups_v2.0.pdf](docs/FixGo_Mockups_v2.0.pdf): sistema visual de v1.1.0 y referencia histórica de Stitch.
 - [openapi.yaml](openapi.yaml): contrato REST (`29` operaciones, `13` cuerpos JSON con `413`).
 - [docs/BACKLOG.md](docs/BACKLOG.md): estado por sprint y traslado de requisitos a Sprint 3 y Sprint 4.
 - [docs/qa/TRACEABILITY_MATRIX.md](docs/qa/TRACEABILITY_MATRIX.md): matriz de los `54` requisitos.
@@ -47,7 +56,7 @@ npm run seed          # Carga idempotente de 3 categorías y 12 servicios
 npm run dev           # Backend en desarrollo
 ```
 
-Para el alta inicial de ADMIN, ejecuta `npm run create-admin` con `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el entorno privado del proceso. En otra terminal inicia el frontend según el [manual técnico](docs/SPRINT4_RELEASE_RUNBOOK.md#instalación-local).
+Para el alta inicial de ADMIN, ejecuta `npm run create-admin` con `ADMIN_NAME`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el entorno privado del proceso. En otra terminal ejecuta npm run dev:frontend desde la misma raíz. Consulta el [manual técnico](docs/SPRINT4_RELEASE_RUNBOOK.md#instalación-local).
 
 ### Scripts de calidad y verificación
 

@@ -1,6 +1,8 @@
-# Matriz de trazabilidad de FixGo v1.0.0 local
+# Matriz de trazabilidad de FixGo Premium v1.1.0 local
 
-SRS v1.0 · 54 requisitos y reglas. 48 verificados en su alcance, 4 parciales y 2 bloqueados. [Notas de lanzamiento](../RELEASE_V1.0.0.md) · [Acta Sprint 4](SPRINT4_TECHNICAL_ACCEPTANCE.md) · [Acta Sprint 3](SPRINT3_TECHNICAL_ACCEPTANCE.md).
+SRS v1.0 · 54 requisitos y reglas. 48 verificados en su alcance, 4 parciales y 2 bloqueados. [Historial](../../CHANGELOG.md) · [Evidencia de las 26 interfaces](PREMIUM_FINAL_ACCEPTANCE.md) · [Acta Sprint 4](SPRINT4_TECHNICAL_ACCEPTANCE.md) · [Acta Sprint 3](SPRINT3_TECHNICAL_ACCEPTANCE.md).
+
+v1.1.0 conserva los 54 estados de aceptación. La nueva evidencia cubre los tres roles, navegación, privacidad, formularios y estados. La accesibilidad sigue siendo parcial; la publicación HTTPS, la revocación de la clave expuesta y Gemini real requieren verificaciones externas.
 
 ## Requisitos funcionales
 

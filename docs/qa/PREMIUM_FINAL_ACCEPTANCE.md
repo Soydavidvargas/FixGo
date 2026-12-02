@@ -59,7 +59,7 @@ La entrega incluye 64 capturas de Chromium. Se conservan la numeración y las ru
 - `frontend/public/premium/` conserva cinco archivos WebP de la Fase 1. Cuatro composiciones maestras ilustran el retrato del inicio, electricidad, plomería y mantenimiento. Se generaron con ImageGen para FixGo y su uso está sujeto a los términos del generador. [Procedencia y criterio de uso](PREMIUM_PHASE1.md#recursos-de-la-interfaz).
 - `frontend/src/components/domain/ServiceIllustration.tsx` contiene 12 SVG originales del proyecto: Luminarias, Tomacorrientes, Fallas eléctricas, Mantenimiento eléctrico, Fugas, Grifería, Destape de tuberías, Sanitarios, Pintura, Montaje de muebles, Puertas y Mantenimiento general. Los servicios nuevos sin dibujo específico usan la caja de herramientas genérica. No se incorporaron licencias de terceros.
 - El avatar combina un icono genérico y las iniciales del nombre público. Los iconos provienen de Lucide, dependencia existente. No se descargan fuentes ni fotografías en tiempo de ejecución.
-- [Sistema de diseño](../../DESIGN.md#fixgo-premium--fases-2-y-3).
+- [Sistema de diseño](../../DESIGN.md#fixgo-premium--v110).
 
 ## Verificación final
 
@@ -90,4 +90,6 @@ Comparación con el build de la Fase 1, publicado en su informe y medido con el 
 
 La diferencia inicial es de 2,61 kB comprimidos. El dibujo de cada servicio se entrega en el JS compartido y el catálogo prescinde de descargas de fotos de oficio. Las imágenes de inicio mantienen variantes de 640 y 1200 px. Los módulos de cliente, técnico y administración conservan carga diferida. Se compararon tamaños y composición bajo Chromium. Quedan fuera las métricas de campo y las pruebas de latencia productiva.
 
-**Dictamen:** candidato listo para aprobación del Product Owner para integración local.
+La integración en develop volvió a ejecutar los tres recorridos E2E y las 114 comprobaciones de Chromium con cero hallazgos del comprobador. Se conservaron las 64 capturas porque el código fuente, los recursos gráficos y la configuración de compilación son idénticos a ff4ff07.
+
+**Dictamen:** diseño aprobado por el Product Owner e integrado localmente en v1.1.0.

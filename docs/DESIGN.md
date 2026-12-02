@@ -225,4 +225,4 @@ Built directly along shadcn/ui conventions:
 - Sticky bottom or modal container displaying technician assignment details: vehicle plate/type, verified identification badge, dynamic ETA badge with pulse indicator, and direct communication triggers (Call / Chat).
 ## Sistema de FixGo Premium
 
-Las pantallas públicas, de cuenta y de los tres roles usan los tokens y patrones descritos en [DESIGN.md](../DESIGN.md#fixgo-premium--fases-2-y-3). El documento Stitch sigue disponible como inventario histórico y referencia de flujos.
+Las pantallas públicas, de cuenta y de los tres roles usan los tokens y patrones descritos en [DESIGN.md](../DESIGN.md#fixgo-premium--v110). El documento Stitch sigue disponible como inventario histórico y referencia de flujos.
