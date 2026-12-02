@@ -1,4 +1,4 @@
-# FixGo Premium v1.1.0
+# FixGo Premium v1.2.0
 
 Plataforma colombiana de servicios a domicilio (electricidad, plomería y mantenimiento). Monorepo con npm workspaces (`Node.js >= 22`, `TypeScript`, `Express 5`, `Mongoose/MongoDB`, `Zod` y contrato `OpenAPI 3.0.3`).
 
@@ -6,7 +6,7 @@ Plataforma colombiana de servicios a domicilio (electricidad, plomería y manten
 
 ## FixGo Premium en local
 
-v1.1.0 incorpora las 26 interfaces Premium y opera en modo manual.
+v1.2.0 conserva el modo manual y añade un fondo 2D al inicio, una paleta unificada, una pantalla de carga y navegación al desplazarse.
 
 - Frontend: http://localhost:5173/
 - Backend: http://127.0.0.1:3000/api/v1/health

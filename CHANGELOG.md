@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 1.2.0
+
+- Fondo 2D de portada a pie de página, con pausa y preferencia de movimiento reducido.
+- Paleta neutra con un acento índigo en toda la interfaz.
+- Pantalla de carga de cinco segundos, esqueletos sujetos a la carga real de datos, aparición de secciones al desplazarse y botón Volver arriba.
+- Gemini deshabilitado. El contrato HTTP conserva sus 29 operaciones.
+
 ## 1.1.0 · 2026-12-02
 
 - Identidad visual Premium en las 26 interfaces, con navegación móvil y paneles para los tres roles.
