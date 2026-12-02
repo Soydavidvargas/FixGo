@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Droplet, House, Pause, Play, Wrench, Zap } from 'lucide-react';
 import '@/styles/landing-motion.css';
 
@@ -9,9 +8,11 @@ const marks = [
   { name: 'repair', Icon: Wrench },
 ] as const;
 
-export function LandingBackdrop() {
-  const [paused, setPaused] = useState(false);
+export function LandingPageBackdrop({ paused }: { paused: boolean }) {
+  return <div className="landing-page-backdrop" data-paused={paused} aria-hidden="true" />;
+}
 
+export function LandingBackdrop({ paused, onToggle }: { paused: boolean; onToggle: () => void }) {
   return (
     <>
       <div className="landing-backdrop" data-paused={paused} aria-hidden="true">
@@ -35,7 +36,7 @@ export function LandingBackdrop() {
         className="landing-pause"
         aria-label="Pausar animación del fondo"
         aria-pressed={paused}
-        onClick={() => setPaused((value) => !value)}
+        onClick={onToggle}
       >
         {paused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
       </button>

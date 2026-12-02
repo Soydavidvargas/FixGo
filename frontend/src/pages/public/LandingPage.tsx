@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ClipboardList, MapPin, Search, ShieldCheck } from 'lucide-react';
-import { LandingBackdrop } from '@/components/domain/LandingBackdrop';
+import { LandingBackdrop, LandingPageBackdrop } from '@/components/domain/LandingBackdrop';
 import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { LoadingState } from '@/components/domain/LoadingState';
 import {
@@ -60,6 +60,7 @@ export function LandingPage({
   onRetryShowcase,
 }: LandingPageProps) {
   const [query, setQuery] = useState('');
+  const [motionPaused, setMotionPaused] = useState(false);
   const navigate = useNavigate();
   const visibleCategories = categories.filter((category) => category.active);
   const featured = visibleCategories
@@ -78,7 +79,8 @@ export function LandingPage({
   }
 
   return (
-    <div className="market-stack">
+    <div className="market-stack landing-page">
+      <LandingPageBackdrop paused={motionPaused} />
       <section className="market-hero" aria-labelledby="hero-title">
         <div className="market-hero-copy">
           <p className="market-eyebrow">
@@ -118,7 +120,10 @@ export function LandingPage({
             decoding="async"
           />
         </div>
-        <LandingBackdrop />
+        <LandingBackdrop
+          paused={motionPaused}
+          onToggle={() => setMotionPaused((paused) => !paused)}
+        />
       </section>
 
       <section aria-labelledby="categories-heading" className="market-section">

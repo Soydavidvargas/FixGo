@@ -176,3 +176,66 @@
     display: none;
   }
 }
+
+/* The landing's paper and circuit extend across the public shell, including its gutters. */
+.market-shell:has(> .market-main > .landing-page) {
+  position: relative;
+  isolation: isolate;
+}
+.landing-page-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 8% 20%, #e8ddff 0, transparent 48%),
+    radial-gradient(ellipse at 92% 56%, #dcecff 0, transparent 46%),
+    linear-gradient(175deg, #f7f2ff 0%, #fbfaff 49%, #f0edff 100%);
+}
+.landing-page-backdrop::before,
+.landing-page-backdrop::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+.landing-page-backdrop::before {
+  background-image:
+    linear-gradient(#6d5ab713 1px, transparent 1px),
+    linear-gradient(90deg, #6d5ab713 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.landing-page-backdrop::after {
+  background-image: url('./landing-circuit.svg'), url('./landing-circuit.svg');
+  background-position:
+    0 0,
+    100% 240px;
+  background-repeat: repeat-y;
+  background-size: clamp(10rem, 28vw, 23rem) 480px;
+  opacity: 0.83;
+  animation: landing-page-current 42s linear infinite;
+}
+.market-shell:has(> .market-main > .landing-page) .market-footer {
+  background: #ffffffdb;
+}
+.landing-page-backdrop[data-paused='true']::after {
+  animation-play-state: paused;
+}
+@keyframes landing-page-current {
+  to {
+    background-position:
+      0 480px,
+      100% -240px;
+  }
+}
+@media (max-width: 767px) {
+  .landing-page-backdrop::after {
+    opacity: 0.52;
+    background-size: min(44vw, 14rem) 480px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page-backdrop::after {
+    animation: none;
+  }
+}
