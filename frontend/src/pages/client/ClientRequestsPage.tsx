@@ -56,12 +56,10 @@ export function ClientRequestsPage({
         : requests.filter((r) => r.status === activeFilter);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="premium-page client-history space-y-6">
+      <div className="premium-page-heading premium-heading-actions">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-            Mis solicitudes
-          </h1>
+          <h1 className="premium-page-title">Mis solicitudes</h1>
           <p className="text-sm text-on-surface-variant">
             Consulta tu historial completo, filtra por estado y accede al detalle de cada servicio.
           </p>
@@ -141,11 +139,7 @@ export function ClientRequestsPage({
           </div>
 
           {onPageChange ? (
-            <PaginationControls
-              page={page}
-              hasNextPage={hasNextPage}
-              onPageChange={onPageChange}
-            />
+            <PaginationControls page={page} hasNextPage={hasNextPage} onPageChange={onPageChange} />
           ) : null}
         </div>
       )}

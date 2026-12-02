@@ -153,7 +153,7 @@ export function NewRequestPage({
             <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
               <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
             </div>
-            <CardTitle className="text-2xl">Solicitud registrada correctamente</CardTitle>
+            <h1 className="premium-page-title">Solicitud registrada correctamente</h1>
             <CardDescription>
               Tu solicitud quedó en estado Pendiente y el técnico recibirá únicamente tu municipio
               hasta que decida aceptarla.
@@ -193,11 +193,9 @@ export function NewRequestPage({
   const chosenTechnician = technicians.find((t) => t.id === technicianId);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-          Solicitar servicio
-        </h1>
+    <div className="premium-page client-request space-y-6">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Solicitar servicio</h1>
         <p className="text-sm text-on-surface-variant">
           Selecciona manualmente la categoría, describe tu necesidad, indica tu ubicación y elige un
           técnico disponible.
@@ -535,7 +533,7 @@ export function NewRequestPage({
           </Card>
 
           {/* Section 4: Confirmation & Submit */}
-          <Card className="border-primary/25">
+          <Card className="premium-request-checkout border-primary/25">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <ClipboardCheck className="h-5 w-5 text-primary" aria-hidden="true" />

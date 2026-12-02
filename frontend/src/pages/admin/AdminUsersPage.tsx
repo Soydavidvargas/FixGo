@@ -66,11 +66,9 @@ export function AdminUsersPage({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-          Gestión de usuarios
-        </h1>
+    <div className="premium-page admin-users space-y-6">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Gestión de usuarios</h1>
         <p className="text-sm text-on-surface-variant">
           Habilita o desactiva cuentas de clientes, técnicos y administradores preservando la
           integridad histórica.
@@ -164,7 +162,8 @@ export function AdminUsersPage({
 
           {/* Desktop Table (Stitch 03) */}
           <div className="hidden overflow-x-auto rounded-2xl border border-outline-variant/60 bg-surface-container-lowest md:block">
-            <table className="w-full text-left text-sm">
+            <table className="premium-table w-full text-left text-sm">
+              <caption className="sr-only">Usuarios de FixGo</caption>
               <thead className="border-b border-outline-variant/60 bg-surface-container-low text-xs uppercase text-on-surface-variant">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Usuario</th>
@@ -215,11 +214,7 @@ export function AdminUsersPage({
           </div>
 
           {onPageChange ? (
-            <PaginationControls
-              page={page}
-              hasNextPage={hasNextPage}
-              onPageChange={onPageChange}
-            />
+            <PaginationControls page={page} hasNextPage={hasNextPage} onPageChange={onPageChange} />
           ) : null}
         </div>
       )}

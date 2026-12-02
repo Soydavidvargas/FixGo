@@ -14,15 +14,11 @@ export function StatCard({ label, value, hint, icon, className }: StatCardProps)
   const displayValue = typeof value === 'number' && Number.isFinite(value) ? value : '—';
 
   return (
-    <Card className={cn('bg-surface-container-lowest', className)}>
+    <Card className={cn('premium-stat', className)}>
       <CardContent className="flex items-start justify-between gap-3 p-5">
         <div className="min-w-0 space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wide text-on-surface-variant">
-            {label}
-          </p>
-          <p className="text-2xl font-bold tracking-tight text-on-surface tabular-nums">
-            {displayValue}
-          </p>
+          <p className="text-sm font-semibold text-on-surface-variant">{label}</p>
+          <p className="premium-stat-value text-on-surface tabular-nums">{displayValue}</p>
           {hint ? <p className="text-xs text-on-surface-variant">{hint}</p> : null}
         </div>
         {icon ? (

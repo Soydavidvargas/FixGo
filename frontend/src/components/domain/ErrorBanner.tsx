@@ -22,7 +22,7 @@ export function ErrorBanner({
   const code = typeof error === 'string' ? undefined : error.code;
 
   return (
-    <Alert variant="destructive" className={className}>
+    <Alert variant="destructive" className={['premium-error', className].filter(Boolean).join(' ')}>
       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
       <div className="flex-1 space-y-1">
         <AlertTitle>{title}</AlertTitle>

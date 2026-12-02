@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { ServiceIllustration } from '@/components/domain/ServiceIllustration';
 import { DivipolaSelector } from '@/components/domain/DivipolaSelector';
 import { TechnicianCard } from '@/components/domain/TechnicianCard';
 import type { CategoryDto, ReviewDto, ServiceDto, TechnicianDto } from '@/contracts/types';
@@ -153,6 +154,36 @@ describe('Sprint 3 Phase 2 — Public Module Pages & Components', () => {
     expect(
       screen.getByRole('link', { name: /solicitar este servicio: instalación de luminarias/i }),
     ).toHaveAttribute('href', '/client/requests/new?categoryId=cat-2&serviceId=svc-2');
+  });
+
+  it('draws a distinct local illustration for every published seed service', () => {
+    const names = [
+      'Luminarias',
+      'Tomacorrientes',
+      'Fallas eléctricas',
+      'Mantenimiento eléctrico',
+      'Fugas',
+      'Grifería',
+      'Destape de tuberías',
+      'Sanitarios',
+      'Pintura',
+      'Montaje de muebles',
+      'Puertas',
+      'Mantenimiento general',
+    ];
+    const { container } = render(
+      <>
+        {names.map((name) => (
+          <ServiceIllustration key={name} name={name} />
+        ))}
+      </>,
+    );
+    const illustrations = [...container.querySelectorAll('svg')];
+    expect(illustrations).toHaveLength(12);
+    expect(
+      new Set(illustrations.map((item) => item.querySelector('path')?.getAttribute('d'))).size,
+    ).toBe(12);
+    expect(illustrations.every((item) => item.getAttribute('aria-hidden') === 'true')).toBe(true);
   });
 
   it('renders TechnicianCard and TechnicianPublicProfilePage without private fields', () => {

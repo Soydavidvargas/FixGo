@@ -242,3 +242,16 @@ El prototipo público usa un diseño editorial de escritorio y una composición 
 | Composición | Cambios en 420, 600, 768 y 1024 px. A partir de 1024 px, tres columnas para los servicios. |
 
 Los tokens viven en `frontend/src/styles/premium.css`; las piezas compartidas del marketplace están en `frontend/src/components/domain/PremiumMarketplace.tsx`. La navegación móvil usa botones con etiquetas, menú desplegable con Escape y accesos inferiores para clientes autenticados en las vistas públicas. Las ilustraciones no transmiten estados y se ocultan de tecnologías de asistencia. La línea de alcance por interfaz, los recursos y las capturas se documentan en `docs/qa/PREMIUM_PHASE1.md`.
+
+## FixGo Premium · Fases 2 y 3
+
+Los tokens definidos en la Fase 1 se aplican también al acceso, el registro y los tres paneles. `globals.css` asigna la paleta a las primitivas de Tailwind y `premium.css` contiene los patrones de composición. La tipografía de titulares usa pesos cercanos a 680–740, medidas fluidas y una pila de fuentes locales.
+
+- **Marketplace.** Fotografía editorial en inicio. Ilustraciones diferenciadas para las doce entradas semilla, con caja de herramientas como respaldo. Los retratos genéricos usan silueta e iniciales. La portada pública reduce su altura y mantiene visible la zona de solicitud.
+- **Cuenta.** Composición con fotografía en escritorio y formulario de una columna en móvil. La selección de rol usa tarjetas con nombre y estado explícitos.
+- **Cliente y técnico.** Cabeceras breves, accesos visuales, resumen en tarjetas y línea de tiempo con marcas de estado. La confirmación de solicitud solo aparece después de que la API responde con una solicitud creada.
+- **Administración.** Sidebar fija dentro de la ventana en escritorio, tabla de usuarios con encabezados diferenciados y tarjetas en móvil. Las métricas se obtienen del backend y usan colores para separar bloques.
+- **Navegación móvil.** Dock de tres a cinco destinos debajo de 1024 px, con un solo destino activo, margen reservado para acciones y áreas seguras. El aviso de acceso restringido aparece después de volver al panel autorizado.
+- **Accesibilidad.** Foco visible, retorno al disparador al cerrar diálogos, nombres de campos conservados y estados de error anunciados. El movimiento ornamental se desactiva con `prefers-reduced-motion`.
+
+La [matriz y la evidencia de Chromium](docs/qa/PREMIUM_FINAL_ACCEPTANCE.md) relacionan las 26 referencias de diseño con sus rutas y variantes.

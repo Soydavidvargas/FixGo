@@ -3,21 +3,21 @@
 @theme {
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  /* DESIGN.md FixGo Service System Tokens */
-  --color-primary: #00685f;
+  /* DESIGN.md · Tokens premium de las primitivas globales */
+  --color-primary: #5145cc;
   --color-on-primary: #ffffff;
-  --color-primary-container: #008378;
-  --color-on-primary-container: #f4fffc;
-  --color-primary-fixed: #89f5e7;
-  --color-primary-fixed-dim: #6bd8cb;
-  --color-on-primary-fixed: #00201d;
-  --color-on-primary-fixed-variant: #005049;
-  --color-inverse-primary: #6bd8cb;
+  --color-primary-container: #4035ac;
+  --color-on-primary-container: #f6f2ff;
+  --color-primary-fixed: #dcd5ff;
+  --color-primary-fixed-dim: #c4b5ff;
+  --color-on-primary-fixed: #20144c;
+  --color-on-primary-fixed-variant: #392a75;
+  --color-inverse-primary: #c4b5ff;
 
-  --color-secondary: #006b5f;
+  --color-secondary: #49378e;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #62fae3;
-  --color-on-secondary-container: #007165;
+  --color-secondary-container: #e7e0ff;
+  --color-on-secondary-container: #473487;
 
   --color-tertiary: #006194;
   --color-on-tertiary: #ffffff;
@@ -25,22 +25,22 @@
   --color-on-tertiary-container: #fdfcff;
   --color-tertiary-fixed: #cce5ff;
 
-  --color-background: #f9f9ff;
-  --color-on-background: #141c2b;
-  --color-surface: #f9f9ff;
-  --color-surface-bright: #f9f9ff;
-  --color-surface-dim: #d2daef;
+  --color-background: #f8f7fc;
+  --color-on-background: #19182c;
+  --color-surface: #f8f7fc;
+  --color-surface-bright: #f8f7fc;
+  --color-surface-dim: #d9d4ec;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f1f3ff;
-  --color-surface-container: #e8eeff;
-  --color-surface-container-high: #e0e8fd;
-  --color-surface-container-highest: #dbe2f8;
-  --color-on-surface: #141c2b;
-  --color-on-surface-variant: #3d4947;
-  --color-inverse-surface: #293041;
-  --color-inverse-on-surface: #ecf0ff;
-  --color-outline: #6d7a77;
-  --color-outline-variant: #bcc9c6;
+  --color-surface-container-low: #f0edfa;
+  --color-surface-container: #e9e3fa;
+  --color-surface-container-high: #e1daf7;
+  --color-surface-container-highest: #ddd6f1;
+  --color-on-surface: #19182c;
+  --color-on-surface-variant: #535267;
+  --color-inverse-surface: #29204e;
+  --color-inverse-on-surface: #f0ebff;
+  --color-outline: #6d6681;
+  --color-outline-variant: #bab4cc;
 
   --color-error: #ba1a1a;
   --color-on-error: #ffffff;
@@ -53,9 +53,9 @@
   --color-danger: #ef4444;
 
   /* Elevation shadows */
-  --shadow-card: 0 1px 3px 0 rgba(16, 24, 39, 0.04), 0 1px 2px -1px rgba(16, 24, 39, 0.04);
-  --shadow-card-hover: 0 4px 6px -1px rgba(16, 24, 39, 0.06), 0 2px 4px -2px rgba(16, 24, 39, 0.06);
-  --shadow-modal: 0 20px 25px -5px rgba(16, 24, 39, 0.1), 0 8px 10px -6px rgba(16, 24, 39, 0.06);
+  --shadow-card: 0 1px 3px 0 rgba(38, 27, 73, 0.04), 0 1px 2px -1px rgba(38, 27, 73, 0.04);
+  --shadow-card-hover: 0 4px 6px -1px rgba(38, 27, 73, 0.06), 0 2px 4px -2px rgba(38, 27, 73, 0.06);
+  --shadow-modal: 0 20px 25px -5px rgba(38, 27, 73, 0.1), 0 8px 10px -6px rgba(38, 27, 73, 0.06);
 }
 
 :root {

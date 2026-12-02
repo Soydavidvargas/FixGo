@@ -20,21 +20,21 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
 
   if (status === 'loading') {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
+      <main className="premium-session mx-auto max-w-3xl px-4 py-12">
         <LoadingState label="Verificando sesión..." rows={2} />
-      </div>
+      </main>
     );
   }
 
   if (status === 'error') {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-12">
+      <main className="premium-session mx-auto max-w-2xl px-4 py-12">
         <ErrorBanner
           title="No pudimos verificar tu sesión"
           error={error ?? 'Error temporal al comprobar tu sesión.'}
           onRetry={() => void refreshSession()}
         />
-      </div>
+      </main>
     );
   }
 
@@ -59,21 +59,21 @@ export function RoleRoute({ allowedRoles, children }: RoleRouteProps) {
 
   if (status === 'loading') {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
+      <main className="premium-session mx-auto max-w-3xl px-4 py-12">
         <LoadingState label="Verificando permisos..." rows={2} />
-      </div>
+      </main>
     );
   }
 
   if (status === 'error') {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-12">
+      <main className="premium-session mx-auto max-w-2xl px-4 py-12">
         <ErrorBanner
           title="No pudimos verificar tus permisos"
           error={error ?? 'Error temporal al comprobar tu sesión.'}
           onRetry={() => void refreshSession()}
         />
-      </div>
+      </main>
     );
   }
 
@@ -82,7 +82,9 @@ export function RoleRoute({ allowedRoles, children }: RoleRouteProps) {
   }
 
   if (!allowedRoles.includes(user.role)) {
-    return <Navigate to={getDefaultRouteForRole(user.role)} replace />;
+    return (
+      <Navigate to={getDefaultRouteForRole(user.role)} replace state={{ accessDenied: true }} />
+    );
   }
 
   return <>{children ?? <Outlet />}</>;

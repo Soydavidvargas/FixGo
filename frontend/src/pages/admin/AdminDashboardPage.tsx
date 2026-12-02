@@ -22,11 +22,9 @@ export function AdminDashboardPage({
   onRetry,
 }: AdminDashboardPageProps) {
   return (
-    <div className="space-y-8">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-          Panel administrativo
-        </h1>
+    <div className="premium-page admin-overview space-y-8">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Panel administrativo</h1>
         <p className="text-sm text-on-surface-variant">
           Supervisa métricas reales de operación, administra cuentas de usuario y mantén actualizado
           el catálogo de servicios.
@@ -38,7 +36,10 @@ export function AdminDashboardPage({
       {isLoading ? (
         <LoadingState label="Cargando métricas operativas..." rows={4} />
       ) : (
-        <section aria-label="Indicadores operativos reales" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section
+          aria-label="Indicadores operativos reales"
+          className="premium-kpis grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
           <StatCard
             label="Usuarios activos"
             value={metrics ? metrics.activeUsers : null}

@@ -23,7 +23,7 @@ export function RequestStatusTimeline({
   }
 
   return (
-    <ol aria-label="Historial de estados" className={cn('space-y-4', className)}>
+    <ol aria-label="Historial de estados" className={cn('premium-timeline', className)}>
       {history.map((item, idx) => {
         const actor = actorLabels?.[item.changedBy] ?? item.changedBy;
         const formattedDate = new Date(item.changedAt).toLocaleString('es-CO', {
@@ -32,10 +32,7 @@ export function RequestStatusTimeline({
         });
 
         return (
-          <li
-            key={`${item.status}-${item.changedAt}-${idx}`}
-            className="relative flex flex-col gap-1.5 rounded-xl border border-outline-variant/60 bg-surface-container-low/60 p-3.5 sm:flex-row sm:items-center sm:justify-between"
-          >
+          <li key={`${item.status}-${item.changedAt}-${idx}`} className="premium-timeline-item">
             <div className="flex flex-wrap items-center gap-2.5">
               <RequestStatusBadge status={item.status} />
               <span className="text-xs text-on-surface-variant">

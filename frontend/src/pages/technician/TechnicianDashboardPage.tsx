@@ -53,12 +53,10 @@ export function TechnicianDashboardPage({
     profile.specialtyIds.length === 0;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="premium-page technician-overview space-y-8">
+      <div className="premium-page-heading premium-heading-actions">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-            Panel operativo del técnico
-          </h1>
+          <h1 className="premium-page-title">Panel operativo del técnico</h1>
           <p className="text-sm text-on-surface-variant">
             Administra tu disponibilidad operativa, atiende nuevas solicitudes y consulta tus
             reseñas visibles.
@@ -97,7 +95,7 @@ export function TechnicianDashboardPage({
       ) : null}
 
       {/* Availability Switch Card (Stitch 20/21) */}
-      <Card>
+      <Card className="premium-availability">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-6">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -131,7 +129,10 @@ export function TechnicianDashboardPage({
       </Card>
 
       {/* Operational KPIs */}
-      <section aria-label="Indicadores operativos" className="grid gap-4 sm:grid-cols-3">
+      <section
+        aria-label="Indicadores operativos"
+        className="premium-kpis grid gap-4 sm:grid-cols-3"
+      >
         <StatCard
           label="Pendientes"
           value={pendingCount}

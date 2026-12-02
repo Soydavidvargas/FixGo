@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, Lock } from 'lucide-react';
 import { ErrorBanner } from '@/components/domain/ErrorBanner';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { loginFormSchema, type LoginPageProps } from '@/contracts/public.contract';
@@ -36,42 +35,22 @@ export function LoginPage({ onSubmit, isSubmitting = false, error = null }: Logi
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl items-center gap-8 py-4 lg:grid-cols-12 lg:py-8">
-      {/* Desktop Info Column (Stitch 09) */}
-      <div className="hidden space-y-6 lg:col-span-6 lg:block">
-        <Badge variant="secondary">Acceso seguro con sesión de servidor</Badge>
-        <h1 className="text-3xl font-bold tracking-tight text-on-surface">
-          Tu hogar, en <span className="text-primary">buenas manos</span>.
-        </h1>
-        <p className="text-base leading-relaxed text-on-surface-variant">
-          Ingresa con tu correo electrónico registrado para gestionar solicitudes, revisar estados y
-          coordinar servicios domiciliarios en Colombia.
-        </p>
-        <div className="grid gap-3">
-          <Card className="bg-surface-container-low/50">
-            <CardHeader className="p-4">
-              <CardTitle className="flex items-center gap-2 text-sm">
-                <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                <span>Protección de datos (Ley 1581 de 2012)</span>
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Tu sesión se gestiona mediante cookie HttpOnly revocable y tu dirección privada solo
-                se comparte tras aceptar el servicio.
-              </CardDescription>
-            </CardHeader>
-          </Card>
+    <div className="premium-auth premium-auth-login">
+      <div className="premium-auth-story" aria-hidden="true">
+        <img src="/premium/hero-640.webp" width="640" height="427" alt="" decoding="async" />
+        <div className="premium-auth-story-copy">
+          <p>FixGo · Servicios a domicilio</p>
+          <strong>Tu hogar, en buenas manos.</strong>
         </div>
       </div>
 
-      {/* Form Card (Stitch 09 / 10) */}
-      <Card className="lg:col-span-6">
+      {/* Formulario de acceso para los tres roles */}
+      <Card className="premium-auth-form">
         <CardHeader>
           <h1 className="text-2xl font-bold leading-7 tracking-tight text-on-surface">
             Iniciar sesión
           </h1>
-          <CardDescription>
-            Ingresa tus credenciales personales para acceder a tu panel.
-          </CardDescription>
+          <CardDescription>Ingresa con tu correo para continuar a tu panel.</CardDescription>
         </CardHeader>
 
         <CardContent>
@@ -134,7 +113,11 @@ export function LoginPage({ onSubmit, isSubmitting = false, error = null }: Logi
                 </button>
               </div>
               {fieldErrors.password ? (
-                <p id="login-password-error" role="alert" className="text-xs font-medium text-error">
+                <p
+                  id="login-password-error"
+                  role="alert"
+                  className="text-xs font-medium text-error"
+                >
                   {fieldErrors.password}
                 </p>
               ) : null}
@@ -147,7 +130,7 @@ export function LoginPage({ onSubmit, isSubmitting = false, error = null }: Logi
 
             <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-xs text-on-surface-variant">
               <Lock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
-              <span>Acceso directo por correo, sin intermediarios sociales</span>
+              <span>Tu sesión está protegida.</span>
             </p>
 
             <p className="border-t border-outline-variant/60 pt-4 text-center text-sm text-on-surface-variant">

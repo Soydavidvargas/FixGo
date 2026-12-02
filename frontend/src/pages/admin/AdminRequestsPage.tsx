@@ -47,11 +47,9 @@ export function AdminRequestsPage({
   });
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-          Supervisión de solicitudes
-        </h1>
+    <div className="premium-page admin-requests space-y-6">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Supervisión de solicitudes</h1>
         <p className="text-sm text-on-surface-variant">
           Consulta global de órdenes por estado y categoría con trazabilidad del historial de
           cambios.

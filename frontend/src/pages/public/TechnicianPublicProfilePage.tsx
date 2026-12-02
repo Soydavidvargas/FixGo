@@ -69,7 +69,7 @@ export function TechnicianPublicProfilePage({
       {back}
       <section className="market-profile-header" aria-labelledby="profile-title">
         <div className="market-profile-cover">
-          <TechnicianAvatar name={technician.name} />
+          <TechnicianAvatar name={technician.name} portrait />
         </div>
         <div className="market-profile-heading">
           <div>

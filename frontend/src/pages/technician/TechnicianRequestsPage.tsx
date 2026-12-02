@@ -54,11 +54,9 @@ export function TechnicianRequestsPage({
         : requests.filter((r) => r.status === activeFilter);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-          Solicitudes recibidas
-        </h1>
+    <div className="premium-page technician-inbox space-y-6">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Solicitudes recibidas</h1>
         <p className="text-sm text-on-surface-variant">
           Acepta o rechaza órdenes pendientes y gestiona el avance hasta su finalización.
         </p>
@@ -118,11 +116,7 @@ export function TechnicianRequestsPage({
           </div>
 
           {onPageChange ? (
-            <PaginationControls
-              page={page}
-              hasNextPage={hasNextPage}
-              onPageChange={onPageChange}
-            />
+            <PaginationControls page={page} hasNextPage={hasNextPage} onPageChange={onPageChange} />
           ) : null}
         </div>
       )}

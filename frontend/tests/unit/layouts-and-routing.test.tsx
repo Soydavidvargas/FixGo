@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { AppRouter } from '@/app/router';
 import { AuthContext, DEFAULT_AUTH_VALUE, type AuthContextValue } from '@/contracts/auth.contract';
 import { ApiFailure } from '@/lib/apiClient';
@@ -56,6 +57,7 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
     });
 
     expect(await screen.findByRole('heading', { name: 'Panel del cliente' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Acceso restringido');
   });
 
   it('renders role dashboard navigation and triggers logout cleanly', async () => {
@@ -113,6 +115,23 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
       await screen.findByRole('heading', { name: 'Solicitudes recibidas' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Iniciar sesión' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the client profile reachable from the mobile dock and marks only the current route', () => {
+    render(
+      <MemoryRouter initialEntries={['/client/requests/new']}>
+        <DashboardLayout role="CLIENT">
+          <h1>Nueva solicitud</h1>
+        </DashboardLayout>
+      </MemoryRouter>,
+    );
+    const dock = within(screen.getByRole('navigation', { name: 'Navegación móvil inferior' }));
+    expect(dock.getByRole('link', { name: 'Mi perfil' })).toHaveAttribute(
+      'href',
+      '/client/profile',
+    );
+    expect(dock.getByRole('link', { name: 'Solicitar', current: 'page' })).toBeInTheDocument();
+    expect(dock.getByRole('link', { name: 'Solicitudes' })).not.toHaveAttribute('aria-current');
   });
 
   it('renders 404 NotFoundPage on unknown routes', async () => {

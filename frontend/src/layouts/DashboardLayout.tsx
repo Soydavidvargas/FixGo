@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Briefcase,
   ClipboardList,
@@ -63,7 +63,11 @@ export interface DashboardLayoutProps {
 export function DashboardLayout({ role, children }: DashboardLayoutProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname, state } = useLocation();
   const items = ROLE_NAV[role];
+  const activeItem =
+    items.find((item) => item.to === pathname) ??
+    items.find((item) => !item.end && pathname.startsWith(item.to + '/'));
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [isLoggingOut, setLoggingOut] = useState(false);
   const loggingOut = useRef(false);
@@ -85,7 +89,7 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
   };
 
   return (
-    <div className="flex min-h-screen bg-background text-on-surface">
+    <div className={'workbench workbench-' + role.toLowerCase()}>
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-on-primary"
@@ -94,34 +98,29 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
       </a>
 
       {/* Desktop Sidebar */}
-      <aside
-        aria-label="Menú lateral"
-        className="hidden w-64 shrink-0 flex-col border-r border-outline-variant/60 bg-surface-container-lowest lg:flex"
-      >
-        <div className="flex h-16 items-center border-b border-outline-variant/60 px-5">
-          <BrandLogo to="/" subtitle={ROLE_LABEL[role]} />
+      <aside aria-label="Menú lateral" className="workbench-sidebar">
+        <div className="workbench-brand">
+          <BrandLogo to="/" subtitle={ROLE_LABEL[role]} premium />
         </div>
 
-        <nav aria-label={`Navegación ${ROLE_LABEL[role]}`} className="flex-1 space-y-1 p-3">
+        <nav aria-label={`Navegación ${ROLE_LABEL[role]}`} className="workbench-sidebar-nav">
           {items.map((item) => {
             const Icon = item.icon;
             return (
-              <NavLink
+              <Link
                 key={item.to}
                 to={item.to}
-                end={item.end ?? false}
-                className={({ isActive }) =>
-                  cn(
-                    'flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-primary text-on-primary shadow-xs'
-                      : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
-                  )
-                }
+                aria-current={item === activeItem ? 'page' : undefined}
+                className={cn(
+                  'flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors',
+                  item === activeItem
+                    ? 'bg-primary text-on-primary shadow-xs'
+                    : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface',
+                )}
               >
                 <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{item.label}</span>
-              </NavLink>
+              </Link>
             );
           })}
         </nav>
@@ -149,11 +148,11 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-outline-variant/60 bg-surface-container-lowest/95 px-4 backdrop-blur-xs sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3 lg:hidden">
-            <BrandLogo to="/" size="sm" />
+        <header className="workbench-header">
+          <div className="workbench-mobile-brand">
+            <BrandLogo to="/" size="sm" premium />
           </div>
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="workbench-role">
             <Badge variant="secondary">{ROLE_LABEL[role]}</Badge>
           </div>
           <div className="flex items-center gap-3">
@@ -174,42 +173,41 @@ export function DashboardLayout({ role, children }: DashboardLayoutProps) {
           </div>
         </header>
 
-        <main
-          id="main-content"
-          className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-8"
-        >
+        <main id="main-content" className="workbench-main" tabIndex={-1}>
           <ErrorBanner
             error={logoutError}
             title="Error al cerrar sesión"
             onRetry={() => void handleLogout()}
             className="mb-6"
           />
+          {state?.accessDenied === true && (
+            <ErrorBanner
+              error="Tu cuenta no tiene permiso para abrir esa sección."
+              title="Acceso restringido"
+              className="mb-4"
+            />
+          )}
           {children ?? <Outlet />}
         </main>
       </div>
 
       {/* Mobile Bottom Navigation (360px+ safe) */}
-      <nav
-        aria-label="Navegación móvil inferior"
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-outline-variant/70 bg-surface-container-lowest px-1 py-1.5 lg:hidden"
-      >
-        {items.slice(0, 4).map((item) => {
+      <nav aria-label="Navegación móvil inferior" className="workbench-dock">
+        {items.map((item) => {
           const Icon = item.icon;
           return (
-            <NavLink
+            <Link
               key={item.to}
               to={item.to}
-              end={item.end ?? false}
-              className={({ isActive }) =>
-                cn(
-                  'flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium transition-colors',
-                  isActive ? 'text-primary font-semibold' : 'text-on-surface-variant',
-                )
-              }
+              aria-current={item === activeItem ? 'page' : undefined}
+              className={cn(
+                'flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-[11px] font-medium transition-colors',
+                item === activeItem ? 'workbench-tab-active' : 'text-on-surface-variant',
+              )}
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
-              <span className="max-w-16 truncate">{item.label}</span>
-            </NavLink>
+              <span className="workbench-tab-label">{item.label}</span>
+            </Link>
           );
         })}
       </nav>

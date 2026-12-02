@@ -4,7 +4,7 @@ import { Eye, EyeOff, ShieldCheck, User, Wrench } from 'lucide-react';
 import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -64,8 +64,8 @@ export function RegisterPage({ onSubmit, isSubmitting = false, error = null }: R
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl items-start gap-8 py-4 lg:grid-cols-12 lg:py-8">
-      <Card className="lg:col-span-7">
+    <div className="premium-auth premium-auth-register">
+      <Card className="premium-auth-form">
         <CardHeader>
           <Badge variant="secondary" className="w-fit">
             Registro directo FixGo
@@ -111,7 +111,7 @@ export function RegisterPage({ onSubmit, isSubmitting = false, error = null }: R
                       aria-pressed={selected}
                       onClick={() => setRole(opt.value)}
                       className={cn(
-                        'flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition-all',
+                        'premium-role-option flex cursor-pointer items-start gap-3 rounded-xl border p-3.5 text-left transition-colors',
                         selected
                           ? 'border-primary bg-primary/5 ring-1 ring-primary'
                           : 'border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low',
@@ -218,7 +218,11 @@ export function RegisterPage({ onSubmit, isSubmitting = false, error = null }: R
                   </button>
                 </div>
                 {fieldErrors.password ? (
-                  <p id="reg-password-error" role="alert" className="text-xs font-medium text-error">
+                  <p
+                    id="reg-password-error"
+                    role="alert"
+                    className="text-xs font-medium text-error"
+                  >
                     {fieldErrors.password}
                   </p>
                 ) : null}
@@ -295,23 +299,21 @@ export function RegisterPage({ onSubmit, isSubmitting = false, error = null }: R
         </CardContent>
       </Card>
 
-      {/* Side Summary (Stitch 16) */}
-      <div className="space-y-4 lg:col-span-5">
-        <Card className="bg-surface-container-low/60">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <ShieldCheck className="h-5 w-5 text-primary" aria-hidden="true" />
-              <span>Seguridad y privacidad de tu cuenta</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3 text-sm text-on-surface-variant">
-            <p>· Registro directo disponible únicamente para Cliente o Técnico.</p>
-            <p>· Tu contraseña se almacena cifrada en el servidor y nunca se expone.</p>
-            <p>
-              · La dirección de servicio solo se comparte con el técnico cuando acepta tu solicitud.
-            </p>
-          </CardContent>
-        </Card>
+      <div className="premium-auth-story premium-auth-story-register">
+        <img
+          src="/premium/plomeria.webp"
+          width="400"
+          height="714"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+        <div className="premium-auth-story-copy">
+          <p>
+            <ShieldCheck size={16} aria-hidden="true" /> Privacidad
+          </p>
+          <strong>Tu dirección se comparte cuando el técnico acepta.</strong>
+        </div>
       </div>
     </div>
   );

@@ -97,11 +97,9 @@ export function TechnicianProfilePage({
   const resolvedSuccess = successMessage ?? localSuccess;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-          Perfil profesional
-        </h1>
+    <div className="premium-page technician-profile mx-auto max-w-3xl space-y-6">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Perfil profesional</h1>
         <p className="text-sm text-on-surface-variant">
           Configura tus especialidades activas, cobertura geográfica DIVIPOLA, experiencia y
           disponibilidad operativa.

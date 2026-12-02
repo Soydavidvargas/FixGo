@@ -6,15 +6,15 @@ import {
   Clock3,
   PlusCircle,
   UserCircle,
-  Wrench,
 } from 'lucide-react';
 import { EmptyState } from '@/components/domain/EmptyState';
+import { CategoryTile } from '@/components/domain/PremiumMarketplace';
 import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { LoadingState } from '@/components/domain/LoadingState';
 import { RequestSummaryCard } from '@/components/domain/RequestSummaryCard';
 import { StatCard } from '@/components/domain/StatCard';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/contracts/auth.contract';
 import type { ClientDashboardPageProps } from '@/contracts/client.contract';
 
@@ -36,7 +36,9 @@ export function ClientDashboardPage({
 
   const hasLoadedRequests = Array.isArray(requests) && !isLoading;
   const openCount = hasLoadedRequests
-    ? requestList.filter((r) => r.status === 'PENDING' || r.status === 'ACCEPTED' || r.status === 'IN_PROGRESS').length
+    ? requestList.filter(
+        (r) => r.status === 'PENDING' || r.status === 'ACCEPTED' || r.status === 'IN_PROGRESS',
+      ).length
     : null;
   const completedCount = hasLoadedRequests
     ? requestList.filter((r) => r.status === 'COMPLETED').length
@@ -46,16 +48,14 @@ export function ClientDashboardPage({
   const recentRequests = requestList.slice(0, 4);
 
   return (
-    <div className="space-y-8">
+    <div className="premium-page client-overview space-y-8">
       {/* Header Banner (Stitch 07) */}
-      <section className="flex flex-col justify-between gap-4 rounded-2xl border border-primary/20 bg-gradient-to-br from-surface-container-lowest to-surface-container-low p-6 sm:flex-row sm:items-center">
+      <section className="premium-page-heading premium-client-hero">
         <div className="space-y-1.5">
           <p className="text-xs font-semibold uppercase tracking-wide text-primary">
             Bienvenido{activeUser?.name ? `, ${activeUser.name}` : ''}
           </p>
-          <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-            Panel del cliente
-          </h1>
+          <h1 className="premium-page-title">Panel del cliente</h1>
           <p className="max-w-xl text-sm text-on-surface-variant">
             Crea nuevas solicitudes seleccionando manualmente tu especialidad y haz seguimiento en
             tiempo real a cada visita.
@@ -81,7 +81,7 @@ export function ClientDashboardPage({
       <ErrorBanner error={error} onRetry={onRetry} />
 
       {/* Real derived KPI cards */}
-      <section aria-label="Resumen de actividad" className="grid gap-4 sm:grid-cols-3">
+      <section aria-label="Resumen de actividad" className="premium-kpis grid gap-4 sm:grid-cols-3">
         <StatCard
           label="Solicitudes activas"
           value={openCount}
@@ -139,29 +139,14 @@ export function ClientDashboardPage({
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="market-categories premium-client-categories">
             {activeCategories.map((category) => (
-              <Card key={category.id} className="flex flex-col justify-between">
-                <CardHeader>
-                  <div className="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Wrench className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <CardTitle className="text-base">{category.name}</CardTitle>
-                  <CardDescription>
-                    {category.description ?? 'Especialidad disponible para solicitud directa.'}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Button asChild variant="secondary" size="sm" className="w-full justify-between">
-                    <Link
-                      to={`/client/requests/new?categoryId=${encodeURIComponent(category.id)}`}
-                    >
-                      <span>Solicitar {category.name}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </Button>
-                </CardContent>
-              </Card>
+              <CategoryTile
+                key={category.id}
+                category={category}
+                to={'/client/requests/new?categoryId=' + encodeURIComponent(category.id)}
+                action={'Solicitar ' + category.name}
+              />
             ))}
           </div>
         )}

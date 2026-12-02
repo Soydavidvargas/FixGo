@@ -195,11 +195,9 @@ export function AdminCatalogPage({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">
-          Catálogo de categorías y servicios
-        </h1>
+    <div className="premium-page admin-catalog space-y-6">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Catálogo de categorías y servicios</h1>
         <p className="text-sm text-on-surface-variant">
           Administra las especialidades y servicios disponibles mediante activación y desactivación
           lógica (sin borrar históricos).

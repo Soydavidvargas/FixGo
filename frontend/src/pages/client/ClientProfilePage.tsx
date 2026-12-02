@@ -53,9 +53,9 @@ export function ClientProfilePage({
   const resolvedSuccess = successMessage ?? localSuccess;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Mi perfil</h1>
+    <div className="premium-page client-profile mx-auto max-w-3xl space-y-6">
+      <div className="premium-page-heading">
+        <h1 className="premium-page-title">Mi perfil</h1>
         <p className="text-sm text-on-surface-variant">
           Consulta el estado de tu cuenta y actualiza el nombre visible en tus solicitudes.
         </p>

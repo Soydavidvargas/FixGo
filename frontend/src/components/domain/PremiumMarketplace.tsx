@@ -2,6 +2,7 @@ import { ArrowRight, Search, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { CategoryDto, ServiceDto } from '@/contracts/types';
 
+import { ServiceIllustration } from '@/components/domain/ServiceIllustration';
 import { servicesUrl } from '@/lib/marketplace';
 
 const trades = ['electricidad', 'plomeria', 'mantenimiento'] as const;
@@ -79,15 +80,23 @@ export function TradeIllustration({ trade }: { trade?: Trade }) {
   );
 }
 
-export function CategoryTile({ category }: { category: CategoryDto }) {
+export function CategoryTile({
+  category,
+  to,
+  action,
+}: {
+  category: CategoryDto;
+  to?: string;
+  action?: string;
+}) {
   const trade = tradeOf(category);
   return (
     <Link
       className={'market-category market-tone-' + (trade ?? 'default')}
-      to={servicesUrl(category.id)}
+      to={to ?? servicesUrl(category.id)}
     >
       <TradeIllustration trade={trade} />
-      <span>{category.name}</span>
+      <span>{action ?? category.name}</span>
       <ArrowRight size={16} aria-hidden="true" />
     </Link>
   );
@@ -106,7 +115,13 @@ export function MarketplaceServiceCard({
   const params = new URLSearchParams({ categoryId: service.categoryId, serviceId: service.id });
   const action = featured ? 'Explorar categoría' : 'Solicitar este servicio';
   return (
-    <article className={'market-service market-tone-' + (trade ?? 'default')}>
+    <article
+      className={
+        'market-service market-tone-' +
+        (trade ?? 'default') +
+        (featured && trade ? ' market-service-photo' : ' market-service-illustrated')
+      }
+    >
       <div className="market-service-copy">
         <p className="market-service-label">{category?.name ?? 'Servicio'}</p>
         <h3>{service.name}</h3>
@@ -124,7 +139,7 @@ export function MarketplaceServiceCard({
         </Link>
       </div>
       <div className="market-service-media" aria-hidden="true">
-        {trade ? (
+        {featured && trade ? (
           <img
             src={'/premium/' + trade + '.webp'}
             alt=""
@@ -134,14 +149,14 @@ export function MarketplaceServiceCard({
             decoding="async"
           />
         ) : (
-          <TradeIllustration />
+          <ServiceIllustration name={service.name} />
         )}
       </div>
     </article>
   );
 }
 
-export function TechnicianAvatar({ name }: { name: string }) {
+export function TechnicianAvatar({ name, portrait = false }: { name: string; portrait?: boolean }) {
   const initials = name
     .trim()
     .split(/\s+/)
@@ -149,8 +164,18 @@ export function TechnicianAvatar({ name }: { name: string }) {
     .map((word) => word.charAt(0).toUpperCase())
     .join('');
   return (
-    <span className="market-avatar" aria-hidden="true">
-      {initials || <UserRound />}
+    <span
+      className={portrait ? 'market-avatar market-avatar-portrait' : 'market-avatar'}
+      aria-hidden="true"
+    >
+      {portrait ? (
+        <>
+          <UserRound strokeWidth={1.5} />
+          <span>{initials}</span>
+        </>
+      ) : (
+        initials || <UserRound />
+      )}
     </span>
   );
 }

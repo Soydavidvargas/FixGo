@@ -82,7 +82,7 @@ export function TechnicianRequestDetailPage({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="premium-page technician-detail space-y-6">
       <div>
         <Button asChild variant="ghost" size="sm" className="-ml-3">
           <Link to="/technician/requests">
@@ -96,7 +96,7 @@ export function TechnicianRequestDetailPage({
 
       {/* Main Work Order Card (Stitch 22) */}
       <Card>
-        <CardHeader className="space-y-3">
+        <CardHeader className="premium-detail-heading space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <RequestStatusBadge status={request.status} />
             <span className="text-xs text-on-surface-variant tabular-nums">
@@ -105,9 +105,7 @@ export function TechnicianRequestDetailPage({
                 : 'Fecha de creación sin informar'}
             </span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-on-surface leading-snug">
-            {service?.name ?? `Servicio ${request.serviceId}`}
-          </h1>
+          <h1 className="premium-page-title">{service?.name ?? `Servicio ${request.serviceId}`}</h1>
           <CardDescription>Detalle y ejecución de trabajo</CardDescription>
         </CardHeader>
 

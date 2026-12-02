@@ -8,8 +8,8 @@ export interface LoadingStateProps {
 export function LoadingState({ label = 'Cargando información...', rows = 3 }: LoadingStateProps) {
   return (
     <div role="status" aria-live="polite" className="space-y-4">
-      <span className="sr-only">{label}</span>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <p className="text-sm font-medium text-on-surface-variant">{label}</p>
+      <div aria-hidden="true" className="premium-loading grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {Array.from({ length: rows }).map((_, idx) => (
           <div
             key={idx}
