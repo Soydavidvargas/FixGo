@@ -1,0 +1,15 @@
+{
+  "routes": 19,
+  "viewports": [
+    360,
+    390,
+    768,
+    1024,
+    1440,
+    1920
+  ],
+  "records": 114,
+  "findings": [],
+  "jsExceptions": [],
+  "external": []
+}
