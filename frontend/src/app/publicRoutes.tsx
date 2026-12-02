@@ -75,17 +75,19 @@ export function RegisterRoute() {
 
 export function LandingRoute() {
   const categories = useCategories();
-  const navigate = useNavigate();
+  const catalog = usePublicCatalog({ categoryId: '', departmentCode: '', municipalityCode: '' }, 1);
   return (
     <LandingPage
       categories={categories.data ?? []}
       isLoadingCategories={categories.status === 'loading'}
       categoryError={categories.error}
       onRetryCategories={categories.retry}
+      services={catalog.data?.services}
+      technicians={catalog.data?.technicians}
+      isLoadingShowcase={catalog.status === 'loading'}
+      showcaseError={catalog.error}
+      onRetryShowcase={catalog.retry}
       manualSearch
-      onStartSearch={() => {
-        void navigate('/services');
-      }}
     />
   );
 }
@@ -140,11 +142,13 @@ export function ServicesRoute() {
         if (categories.status === 'error') categories.retry();
         if (catalog.status === 'error') catalog.retry();
       }}
-      onFiltersChange={(next) => {
+      onFiltersChange={(next, query) => {
         const search = new URLSearchParams();
         for (const [key, value] of Object.entries(next)) {
           if (value) search.set(key, value);
         }
+        const term = query ?? params.get('q');
+        if (term) search.set('q', term);
         setParams(search, { replace: true });
       }}
     />

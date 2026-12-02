@@ -1,11 +1,5 @@
 import { z } from 'zod';
-import type {
-  ApiError,
-  CategoryDto,
-  ReviewDto,
-  ServiceDto,
-  TechnicianDto,
-} from './types';
+import type { ApiError, CategoryDto, ReviewDto, ServiceDto, TechnicianDto } from './types';
 
 function utf8ByteLength(value: string): number {
   return new TextEncoder().encode(value).length;
@@ -54,6 +48,11 @@ export interface LandingPageProps {
   onRetryCategories?: () => void;
   onStartSearch?: (description: string) => void;
   manualSearch?: boolean;
+  services?: ServiceDto[];
+  technicians?: TechnicianDto[];
+  isLoadingShowcase?: boolean;
+  showcaseError?: string | null;
+  onRetryShowcase?: () => void;
 }
 
 export interface ServicesFilters {
@@ -69,7 +68,7 @@ export interface ServicesCatalogPageProps {
   isLoading?: boolean;
   error?: ApiError | string | null;
   filters?: ServicesFilters;
-  onFiltersChange?: (next: ServicesFilters) => void;
+  onFiltersChange?: (next: ServicesFilters, query?: string) => void;
   onRetry?: () => void;
   pagination?: { page: number; canGoNext: boolean; goTo: (page: number) => void };
 }

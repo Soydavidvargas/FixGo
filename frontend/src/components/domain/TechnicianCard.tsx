@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Briefcase, MapPin } from 'lucide-react';
+import { TechnicianAvatar } from '@/components/domain/PremiumMarketplace';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
@@ -9,15 +10,6 @@ import { getDepartmentName, getMunicipalityName } from '@/lib/divipola';
 export interface TechnicianCardProps {
   technician: TechnicianDto;
   categories?: CategoryDto[];
-}
-
-function getInitials(name: string): string {
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join('');
 }
 
 export function TechnicianCard({ technician, categories = [] }: TechnicianCardProps) {
@@ -45,16 +37,11 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
         : 'No disponible';
 
   return (
-    <Card className="flex h-full min-w-0 flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]">
+    <Card className="market-technician flex h-full min-w-0 flex-col justify-between transition-shadow hover:shadow-[var(--shadow-card-hover)]">
       <CardHeader className="space-y-3">
         <div className="flex flex-wrap items-start justify-between gap-2.5">
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div
-              aria-hidden="true"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
-            >
-              {getInitials(technician.name)}
-            </div>
+            <TechnicianAvatar name={technician.name} />
             <div className="min-w-0">
               <h3 className="truncate text-base font-semibold text-on-surface">
                 {technician.name}
@@ -100,7 +87,7 @@ export function TechnicianCard({ technician, categories = [] }: TechnicianCardPr
       </CardContent>
 
       <CardFooter>
-        <Button asChild className="w-full">
+        <Button asChild className="market-button w-full">
           <Link to={`/technicians/${technician.id}`}>Ver perfil</Link>
         </Button>
       </CardFooter>

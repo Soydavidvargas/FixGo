@@ -223,3 +223,22 @@ Built directly along shadcn/ui conventions:
 
 ### Technician Live Status Card (Domain-Specific)
 - Sticky bottom or modal container displaying technician assignment details: vehicle plate/type, verified identification badge, dynamic ETA badge with pulse indicator, and direct communication triggers (Call / Chat).
+## FixGo Premium · Fase 1
+
+El prototipo público usa un diseño editorial de escritorio y una composición compacta de móvil. Inicio combina el buscador con un retrato de oficio, tres accesos ilustrados y tarjetas de servicios del catálogo. El catálogo usa filtros horizontales y agrupa la ubicación con los resultados de técnicos. El perfil separa identidad, especialidades, solicitud y reseñas en bloques de lectura rápida.
+
+| Token | Valor y uso |
+| --- | --- |
+| Lienzo, superficie | `#F8F7FC`, `#FFFFFF` |
+| Texto, secundario | `#19182C`, `#535267` |
+| Marca, foco | `#5145CC`, `#4A39C8` |
+| Acción | Degradado `#5C47DC` a `#245FC8`, texto blanco |
+| Electricidad, plomería, mantenimiento | `#E0EFD1`, `#D7EBFF`, `#FFE5CC` |
+| Acentos | Lavanda `#E9E3FF`, rosa `#F6D8ED` |
+| Tipografía | Plus Jakarta Sans si está instalada. Segoe UI y pila del sistema como alternativas locales, sin descarga de fuentes. Títulos fluidos con `clamp()`. |
+| Ritmo y medidas | Contenedor de hasta 1296 px, margen fluido de 16–52 px y separación entre secciones de 40–80 px. |
+| Forma y elevación | Tarjetas de 24,8 px, controles de tipo píldora y una sombra ambiental. |
+| Movimiento | 180 ms para el feedback, con desplazamientos y transiciones desactivados cuando se solicita movimiento reducido. |
+| Composición | Cambios en 420, 600, 768 y 1024 px. A partir de 1024 px, tres columnas para los servicios. |
+
+Los tokens viven en `frontend/src/styles/premium.css`; las piezas compartidas del marketplace están en `frontend/src/components/domain/PremiumMarketplace.tsx`. La navegación móvil usa botones con etiquetas, menú desplegable con Escape y accesos inferiores para clientes autenticados en las vistas públicas. Las ilustraciones no transmiten estados y se ocultan de tecnologías de asistencia. La línea de alcance por interfaz, los recursos y las capturas se documentan en `docs/qa/PREMIUM_PHASE1.md`.

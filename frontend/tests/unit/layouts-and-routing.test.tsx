@@ -25,11 +25,15 @@ describe('Layouts, Role Guards & TRD §07 Routing', () => {
       'href',
       '#main-content',
     );
-    expect(screen.getByRole('heading', { name: 'Tu hogar, en buenas manos' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tu hogar, en buenas manos.' })).toBeInTheDocument();
 
     const menuButton = screen.getByRole('button', { name: 'Abrir menú' });
     await user.click(menuButton);
     expect(screen.getByRole('navigation', { name: 'Menú móvil' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(menuButton).toHaveFocus();
+    expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('navigation', { name: 'Menú móvil' })).not.toBeInTheDocument();
   });
 
   it('redirects unauthenticated users from protected role routes to /login', () => {

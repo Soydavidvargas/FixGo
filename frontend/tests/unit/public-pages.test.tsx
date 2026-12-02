@@ -69,9 +69,7 @@ describe('Sprint 3 Phase 2 — Public Module Pages & Components', () => {
       </MemoryRouter>,
     );
 
-    expect(
-      screen.getByRole('heading', { name: 'Encuentra al técnico que tu hogar necesita' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tu hogar, en buenas manos.' })).toBeInTheDocument();
     expect(screen.getByText('Electricidad')).toBeInTheDocument();
     expect(screen.getByText('Plomería')).toBeInTheDocument();
     expect(screen.queryByText('Mantenimiento')).not.toBeInTheDocument();
@@ -124,6 +122,37 @@ describe('Sprint 3 Phase 2 — Public Module Pages & Components', () => {
       departmentCode: '',
       municipalityCode: '',
     });
+  });
+
+  it('filters real catalog fixtures by accent-insensitive search and clears the search', async () => {
+    const user = userEvent.setup();
+    const electricity: ServiceDto = {
+      id: 'svc-2',
+      categoryId: 'cat-2',
+      name: 'Instalación de luminarias',
+      active: true,
+    };
+
+    render(
+      <MemoryRouter initialEntries={['/services?q=tuberias']}>
+        <ServicesCatalogPage
+          categories={SAMPLE_CATEGORIES}
+          services={[...SAMPLE_SERVICES, electricity]}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Destape de tuberías' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: electricity.name })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Limpiar filtros' }));
+    expect(screen.getByRole('heading', { name: electricity.name })).toBeVisible();
+    const search = screen.getByRole('searchbox', { name: /buscar por nombre/i });
+    await user.type(search, 'electricidad');
+    await user.click(screen.getByRole('button', { name: 'Buscar' }));
+    expect(screen.queryByRole('heading', { name: 'Destape de tuberías' })).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /solicitar este servicio: instalación de luminarias/i }),
+    ).toHaveAttribute('href', '/client/requests/new?categoryId=cat-2&serviceId=svc-2');
   });
 
   it('renders TechnicianCard and TechnicianPublicProfilePage without private fields', () => {
@@ -188,7 +217,10 @@ describe('Sprint 3 Phase 2 — Public Module Pages & Components', () => {
     await user.click(screen.getByRole('button', { name: /técnico especialista/i }));
     await user.type(screen.getByLabelText(/nombre completo/i), 'Laura Gómez');
     await user.type(screen.getByLabelText(/correo electrónico/i), 'laura@example.com');
-    await user.type(screen.getByLabelText(/^contraseña/i, { selector: 'input' }), 'ClaveSegura2026!');
+    await user.type(
+      screen.getByLabelText(/^contraseña/i, { selector: 'input' }),
+      'ClaveSegura2026!',
+    );
     await user.type(screen.getByLabelText(/confirmar contraseña/i), 'ClaveSegura2026!');
 
     // Submit without consent -> blocked
