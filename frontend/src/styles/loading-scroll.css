@@ -1,0 +1,70 @@
+.startup-screen {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  background: var(--color-background);
+}
+.startup-panel {
+  width: min(100%, 46rem);
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: #fff;
+  border: 1px solid var(--color-outline-variant);
+  border-radius: 1.5rem;
+}
+.startup-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--color-primary);
+  margin-bottom: 1rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+body:has(.startup-screen) {
+  overflow: hidden;
+}
+.landing-page > section[data-in-view] {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 300px;
+  transition:
+    opacity 340ms ease,
+    transform 340ms ease;
+}
+.landing-page > section[data-in-view='false']:not(:focus-within):not(:target) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.landing-back-top {
+  position: fixed;
+  z-index: 36;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: white;
+  box-shadow: 0 6px 20px #19213340;
+  cursor: pointer;
+}
+.landing-back-top:hover {
+  background: var(--color-primary-container);
+}
+@media (max-width: 767px) {
+  .market-shell-client .landing-back-top {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page > section[data-in-view='false']:not(:focus-within):not(:target) {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ClipboardList, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ArrowUp, ClipboardList, MapPin, Search, ShieldCheck } from 'lucide-react';
 import { LandingBackdrop, LandingPageBackdrop } from '@/components/domain/LandingBackdrop';
 import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { LoadingState } from '@/components/domain/LoadingState';
@@ -10,6 +10,7 @@ import {
   MarketplaceServiceCard,
 } from '@/components/domain/PremiumMarketplace';
 import { TechnicianCard } from '@/components/domain/TechnicianCard';
+import { useLandingScroll } from '@/hooks/useLandingScroll';
 import { servicesUrl } from '@/lib/marketplace';
 import type { LandingPageProps } from '@/contracts/public.contract';
 
@@ -62,6 +63,7 @@ export function LandingPage({
   const [query, setQuery] = useState('');
   const [motionPaused, setMotionPaused] = useState(false);
   const navigate = useNavigate();
+  const { landingRef, showBackTop, backToTop } = useLandingScroll();
   const visibleCategories = categories.filter((category) => category.active);
   const featured = visibleCategories
     .flatMap((category) => {
@@ -79,7 +81,7 @@ export function LandingPage({
   }
 
   return (
-    <div className="market-stack landing-page">
+    <div ref={landingRef} className="market-stack landing-page">
       <LandingPageBackdrop paused={motionPaused} />
       <section className="market-hero" aria-labelledby="hero-title">
         <div className="market-hero-copy">
@@ -244,6 +246,16 @@ export function LandingPage({
           ))}
         </div>
       </section>
+      {showBackTop && (
+        <button
+          className="landing-back-top"
+          type="button"
+          aria-label="Volver arriba"
+          onClick={backToTop}
+        >
+          <ArrowUp size={22} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }
