@@ -323,12 +323,6 @@
   object-position: 62% 47%;
   border-radius: 48% 48% 1.7rem 1.7rem / 18% 18% 1.7rem 1.7rem;
 }
-.market-hero-spark {
-  position: absolute;
-  top: 6%;
-  left: 3%;
-  color: #4e3cb0;
-}
 
 .market-categories,
 .market-service-grid {
@@ -834,9 +828,6 @@
     height: clamp(9rem, 39vw, 16rem);
     object-position: 63% 13%;
     border-radius: 0.9rem 0.9rem 1.1rem 1.1rem;
-  }
-  .market-hero-spark {
-    display: none;
   }
   .market-category {
     grid-template-columns: 1fr;

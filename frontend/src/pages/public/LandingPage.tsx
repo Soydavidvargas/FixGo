@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ClipboardList, MapPin, Search, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ClipboardList, MapPin, Search, ShieldCheck } from 'lucide-react';
+import { LandingBackdrop } from '@/components/domain/LandingBackdrop';
 import { ErrorBanner } from '@/components/domain/ErrorBanner';
 import { LoadingState } from '@/components/domain/LoadingState';
 import {
@@ -116,8 +117,8 @@ export function LandingPage({
             fetchPriority="high"
             decoding="async"
           />
-          <Sparkles className="market-hero-spark" size={28} />
         </div>
+        <LandingBackdrop />
       </section>
 
       <section aria-labelledby="categories-heading" className="market-section">
