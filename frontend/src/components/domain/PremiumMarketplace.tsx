@@ -21,30 +21,30 @@ export function TradeIllustration({ trade }: { trade?: Trade }) {
         <>
           <path
             d="M25 22Q42 8 59 21Q70 32 58 45L54 54H35L31 44Q19 34 25 22Z"
-            fill="#ffd666"
-            stroke="#273d32"
+            fill="#d8deef"
+            stroke="#414a77"
             strokeWidth="2.5"
           />
-          <path d="M37 54h15v8H37z" fill="#75895e" stroke="#273d32" strokeWidth="2.5" />
-          <path d="m48 23-9 13h7l-4 10 12-15h-8z" fill="#273d32" />
-          <path d="M14 33h5m47 0h7M43 7v5" stroke="#536e40" strokeWidth="3" strokeLinecap="round" />
+          <path d="M37 54h15v8H37z" fill="#a9b4d0" stroke="#414a77" strokeWidth="2.5" />
+          <path d="m48 23-9 13h7l-4 10 12-15h-8z" fill="#414a77" />
+          <path d="M14 33h5m47 0h7M43 7v5" stroke="#596487" strokeWidth="3" strokeLinecap="round" />
         </>
       ) : trade === 'plomeria' ? (
         <>
           <path
             d="M22 53V33a12 12 0 0 1 12-12h24a10 10 0 0 1 10 10v6H56v-4H34v20Z"
-            fill="#65a9e9"
-            stroke="#25476b"
+            fill="#b7c2dd"
+            stroke="#414a77"
             strokeWidth="2.5"
           />
           <path
             d="M43 21v-8m-8 0h16M18 54h20v8H18z"
-            stroke="#25476b"
+            stroke="#414a77"
             strokeWidth="3"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
-          <path d="M62 43c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12Z" fill="#4276dd" />
+          <path d="M62 43c-3 5-6 8-6 12a6 6 0 0 0 12 0c0-4-3-7-6-12Z" fill="#586895" />
         </>
       ) : (
         <>
@@ -54,26 +54,26 @@ export function TradeIllustration({ trade }: { trade?: Trade }) {
             width="35"
             height="17"
             rx="6"
-            fill="#ff9e66"
-            stroke="#653d37"
+            fill="#d8deef"
+            stroke="#414a77"
             strokeWidth="2.5"
             transform="rotate(25 54 25)"
           />
           <path
             d="m70 31 5 3-5 11-24-10-6 13"
             fill="none"
-            stroke="#653d37"
+            stroke="#414a77"
             strokeWidth="3"
             strokeLinecap="round"
           />
           <path
             d="m35 45 9 4-8 19-9-4z"
-            fill="#8966d8"
-            stroke="#653d37"
+            fill="#a9b4d0"
+            stroke="#414a77"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
-          <path d="m20 18 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#714c99" />
+          <path d="m20 18 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#586895" />
         </>
       )}
     </svg>

@@ -4,9 +4,9 @@
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
 
   /* DESIGN.md · Tokens premium de las primitivas globales */
-  --color-primary: #5145cc;
+  --color-primary: #393e91;
   --color-on-primary: #ffffff;
-  --color-primary-container: #4035ac;
+  --color-primary-container: #2f347c;
   --color-on-primary-container: #f6f2ff;
   --color-primary-fixed: #dcd5ff;
   --color-primary-fixed-dim: #c4b5ff;
@@ -25,22 +25,22 @@
   --color-on-tertiary-container: #fdfcff;
   --color-tertiary-fixed: #cce5ff;
 
-  --color-background: #f8f7fc;
-  --color-on-background: #19182c;
-  --color-surface: #f8f7fc;
-  --color-surface-bright: #f8f7fc;
+  --color-background: #f6f7fa;
+  --color-on-background: #192133;
+  --color-surface: #f6f7fa;
+  --color-surface-bright: #f6f7fa;
   --color-surface-dim: #d9d4ec;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f0edfa;
-  --color-surface-container: #e9e3fa;
-  --color-surface-container-high: #e1daf7;
+  --color-surface-container-low: #eef0f6;
+  --color-surface-container: #e8ebf5;
+  --color-surface-container-high: #dfe4f0;
   --color-surface-container-highest: #ddd6f1;
-  --color-on-surface: #19182c;
-  --color-on-surface-variant: #535267;
+  --color-on-surface: #192133;
+  --color-on-surface-variant: #505b70;
   --color-inverse-surface: #29204e;
   --color-inverse-on-surface: #f0ebff;
   --color-outline: #6d6681;
-  --color-outline-variant: #bab4cc;
+  --color-outline-variant: #aeb7c8;
 
   --color-error: #ba1a1a;
   --color-on-error: #ffffff;

@@ -62,7 +62,7 @@
   border-radius: 31%;
   box-shadow: 0 6px 20px #29204e19;
   color: #503e9d;
-  background: #f1e8ff;
+  background: #edf0f7;
   animation: landing-drift 7s ease-in-out infinite;
 }
 .landing-mark-home {
@@ -74,7 +74,7 @@
 .landing-mark-power {
   top: 19%;
   left: 44%;
-  color: #3d6033;
+  color: #46537b;
   background: var(--market-electricity);
   --drift-x: 10px;
   --drift-turn: 7deg;
@@ -83,7 +83,7 @@
 .landing-mark-water {
   bottom: 4%;
   left: 45%;
-  color: #284f86;
+  color: #46537b;
   background: var(--market-plumbing);
   --drift-x: -9px;
   --drift-turn: -6deg;
@@ -92,7 +92,7 @@
 .landing-mark-repair {
   bottom: 1%;
   left: 34%;
-  color: #7a452c;
+  color: #46537b;
   background: var(--market-maintenance);
   --drift-x: 7px;
   --drift-turn: 7deg;
@@ -189,9 +189,9 @@
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 8% 20%, #e8ddff 0, transparent 48%),
-    radial-gradient(ellipse at 92% 56%, #dcecff 0, transparent 46%),
-    linear-gradient(175deg, #f7f2ff 0%, #fbfaff 49%, #f0edff 100%);
+    radial-gradient(ellipse at 8% 20%, #ebedf6 0, transparent 48%),
+    radial-gradient(ellipse at 92% 56%, #e8edf5 0, transparent 46%),
+    linear-gradient(175deg, #f5f6fa 0%, #fafbfc 49%, #edf0f6 100%);
 }
 .landing-page-backdrop::before,
 .landing-page-backdrop::after {

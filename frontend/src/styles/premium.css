@@ -1,19 +1,19 @@
 /* Tokens compartidos de FixGo Premium. */
 :root {
-  --market-bg: #f8f7fc;
+  --market-bg: #f6f7fa;
   --market-white: #fff;
-  --market-ink: #19182c;
-  --market-muted: #535267;
-  --market-brand: #5145cc;
-  --market-blue: #235dc9;
-  --market-border: #e4e1ef;
+  --market-ink: #192133;
+  --market-muted: #505b70;
+  --market-brand: #393e91;
+  --market-blue: #393e91;
+  --market-border: #dfe3eb;
   --market-focus: #4a39c8;
-  --market-action: linear-gradient(112deg, #5c47dc, #245fc8);
+  --market-action: linear-gradient(112deg, #393e91, #393e91);
   --market-lavender: #e9e3ff;
-  --market-electricity: #e0efd1;
-  --market-plumbing: #d7ebff;
-  --market-maintenance: #ffe5cc;
-  --market-pink: #f6d8ed;
+  --market-electricity: #edf0f7;
+  --market-plumbing: #edf0f7;
+  --market-maintenance: #edf0f7;
+  --market-pink: #edf0f7;
   --market-font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --market-rhythm: clamp(2.5rem, 5vw, 4.6rem);
   --market-gutter: clamp(1rem, 4vw, 3.25rem);
@@ -223,7 +223,7 @@
   align-items: stretch;
   overflow: hidden;
   border-radius: clamp(1.55rem, 3.3vw, 2.9rem);
-  background: linear-gradient(118deg, #f1edff 0%, #e9e4ff 58%, #dce8ff 100%);
+  background: linear-gradient(118deg, #f3f4fa 0%, #ebedf6 58%, #e6eaf4 100%);
 }
 .market-hero-copy {
   align-self: center;
@@ -242,7 +242,7 @@
   letter-spacing: -0.064em;
 }
 .market-hero h1 em {
-  color: #4e3cb0;
+  color: #393e91;
   font-style: normal;
 }
 .market-hero-intro {
@@ -332,15 +332,15 @@
 }
 .market-tone-electricidad {
   --market-tile: var(--market-electricity);
-  --market-fade: #e0efd100;
+  --market-fade: #edf0f700;
 }
 .market-tone-plomeria {
   --market-tile: var(--market-plumbing);
-  --market-fade: #d7ebff00;
+  --market-fade: #edf0f700;
 }
 .market-tone-mantenimiento {
   --market-tile: var(--market-maintenance);
-  --market-fade: #ffe5cc00;
+  --market-fade: #edf0f700;
 }
 .market-tone-default {
   --market-tile: var(--market-lavender);
@@ -474,7 +474,7 @@
 .market-how {
   padding: clamp(1.2rem, 3vw, 2.4rem);
   border-radius: var(--market-radius);
-  background: #eeebfa;
+  background: #eef0f6;
 }
 .market-how ol {
   display: grid;
@@ -515,7 +515,7 @@
   flex-wrap: wrap;
   padding: clamp(1.35rem, 4vw, 3.25rem);
   border-radius: var(--market-radius);
-  background: #29204e;
+  background: #252b49;
   color: white;
 }
 .market-join p {
@@ -548,7 +548,7 @@
   display: grid;
   gap: 0.65rem;
   justify-items: start;
-  background: linear-gradient(112deg, #ece6ff, #e0edff);
+  background: linear-gradient(112deg, #e8ebf5, #edf0f7);
   padding: clamp(1.15rem, 3.6vw, 3.25rem);
   border-radius: var(--market-radius);
 }
@@ -737,7 +737,7 @@
   border-radius: var(--market-pill);
 }
 .market-profile-action {
-  background: #f1edff;
+  background: #f3f4fa;
 }
 .market-review-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -979,16 +979,16 @@
 }
 .premium-stat {
   position: relative;
-  background: linear-gradient(135deg, #fff 47%, #f0eaff);
+  background: linear-gradient(135deg, #fff 47%, #f0f2f7);
 }
 .premium-stat:nth-child(2) {
-  background: linear-gradient(135deg, #fff 47%, #e7f1ff);
+  background: linear-gradient(135deg, #fff 47%, #f0f2f7);
 }
 .premium-stat:nth-child(3) {
-  background: linear-gradient(135deg, #fff 47%, #fff0dc);
+  background: linear-gradient(135deg, #fff 47%, #f0f2f7);
 }
 .premium-stat:nth-child(4) {
-  background: linear-gradient(135deg, #fff 47%, #e7f4e3);
+  background: linear-gradient(135deg, #fff 47%, #f0f2f7);
 }
 .premium-stat-value {
   font-size: clamp(1.62rem, 3vw, 2.45rem);
@@ -1133,7 +1133,7 @@
   align-content: start;
   gap: 0.55rem;
   border-radius: var(--market-radius);
-  background: linear-gradient(116deg, #ede5ff, #e7effe);
+  background: linear-gradient(116deg, #ecedf6, #f1f3f8);
   border: 1px solid #e3dcf2;
   padding: clamp(1.1rem, 3.2vw, 2.5rem);
 }
@@ -1162,7 +1162,7 @@
 }
 .premium-client-hero {
   background:
-    radial-gradient(ellipse at 90% 30%, #f5e1f7, transparent 60%),
+    radial-gradient(ellipse at 90% 30%, #e9ecf5, transparent 60%),
     linear-gradient(110deg, #e9e2ff, #dfedff);
 }
 .technician-overview .premium-page-heading,
@@ -1170,7 +1170,7 @@
   background: linear-gradient(115deg, #e3edff, #eae3ff);
 }
 .premium-availability {
-  background: linear-gradient(130deg, #fff 60%, #e8f4ef);
+  background: linear-gradient(130deg, #fff 60%, #f0f2f7);
 }
 .premium-request-checkout {
   background: linear-gradient(120deg, #fff 80%, #f1e7ff);
@@ -1325,16 +1325,16 @@
 
 /* Refinamientos del marketplace */
 .market-tone-electricidad {
-  --market-art-ink: #315740;
-  --market-art-fill: #c6deb0;
+  --market-art-ink: #464e80;
+  --market-art-fill: #cdd4e9;
 }
 .market-tone-plomeria {
-  --market-art-ink: #265387;
-  --market-art-fill: #a3cdf5;
+  --market-art-ink: #464e80;
+  --market-art-fill: #cdd4e9;
 }
 .market-tone-mantenimiento {
-  --market-art-ink: #855135;
-  --market-art-fill: #f5be98;
+  --market-art-ink: #464e80;
+  --market-art-fill: #cdd4e9;
 }
 .market-service-illustrated .market-service-media {
   inset-inline-start: 67%;
@@ -1452,4 +1452,11 @@
   .premium-kpis .premium-stat:last-child:nth-child(3) {
     grid-column: 1 / -1;
   }
+}
+
+/* Las fotos conservan sus tonos naturales con una saturación más tranquila. */
+.market-hero-media img,
+.market-service-media img,
+.premium-auth-story img {
+  filter: saturate(0.72);
 }
