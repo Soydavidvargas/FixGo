@@ -2,6 +2,8 @@
 
 ## Demostración académica estática (v1.2.0)
 
+Si el proyecto Vercel ya tiene **Root Directory = `frontend`**, conserva ese valor y activa **Include source files outside of the Root Directory**. Usa **Vite**, **Node.js 24.x**, instalación `npm --prefix .. ci`, compilación `npm run build` y salida `dist`. La configuración `frontend/vercel.json` cubre este caso. El comando anterior `npm run build:frontend` también funciona como alias en ese workspace.
+
 En Vercel, dejar **Root Directory** vacío (raíz del repositorio), elegir **Vite** y **Node.js 24.x**. Los comandos de `vercel.json` son `npm ci` y `npm run build:frontend`, con salida `frontend/dist`. La instalación usa el lockfile compartido y la publicación solo sirve el frontend. No se requieren variables de entorno para esta publicación estática. El frontend conserva sus llamadas a la API, por lo que el catálogo conectado, el registro y las áreas privadas requieren un backend. El fallback SPA excluye `/api` y `/assets`.
 
 Las secciones siguientes describen una configuración de referencia para staging con backend autorizado. Sus indicaciones sobre el proxy no se aplican al `vercel.json` de la demo.
