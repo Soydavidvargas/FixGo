@@ -1,6 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { House } from 'lucide-react';
-import { LoadingState } from '@/components/domain/LoadingState';
 import '@/styles/loading-scroll.css';
 
 export function StartupScreen({ children }: { children: ReactNode }) {
@@ -14,13 +13,12 @@ export function StartupScreen({ children }: { children: ReactNode }) {
   return (
     <>
       {starting && (
-        <div className="startup-screen">
-          <div className="startup-panel">
-            <p className="startup-brand">
-              <House aria-hidden="true" size={24} /> FixGo
-            </p>
-            <LoadingState label="Cargando FixGo…" rows={3} />
+        <div className="startup-screen" role="status">
+          <div className="startup-brand" aria-hidden="true">
+            <House />
+            <span>FIXGO</span>
           </div>
+          <span className="sr-only">Cargando FixGo…</span>
         </div>
       )}
       <div inert={starting}>{children}</div>
