@@ -72,4 +72,64 @@ export function createCatalogApi(client: ApiClient) {
   };
 }
 
-export const catalogApi = createCatalogApi(apiClient);
+const demoCategories = categorySchema.array().parse([
+  {
+    id: '000000000000000000000001',
+    slug: 'electricidad',
+    name: 'Electricidad',
+    description: 'Instalaciones y mantenimiento eléctrico.',
+    active: true,
+  },
+  {
+    id: '000000000000000000000002',
+    slug: 'plomeria',
+    name: 'Plomería',
+    description: 'Soluciones para fugas y grifería.',
+    active: true,
+  },
+  {
+    id: '000000000000000000000003',
+    slug: 'mantenimiento',
+    name: 'Mantenimiento',
+    description: 'Mejoras y arreglos para tu hogar.',
+    active: true,
+  },
+]);
+
+const demoServices = serviceSchema.array().parse([
+  {
+    id: '000000000000000000000011',
+    categoryId: '000000000000000000000001',
+    name: 'Instalación de luminarias',
+    description: 'Instalación o cambio de luminarias.',
+    active: true,
+  },
+  {
+    id: '000000000000000000000012',
+    categoryId: '000000000000000000000002',
+    name: 'Reparación de fugas',
+    description: 'Revisión y reparación de fugas de agua.',
+    active: true,
+  },
+  {
+    id: '000000000000000000000013',
+    categoryId: '000000000000000000000003',
+    name: 'Montaje de muebles',
+    description: 'Armado y ajuste de muebles para el hogar.',
+    active: true,
+  },
+]);
+
+const liveCatalog = createCatalogApi(apiClient);
+export const catalogApi: typeof liveCatalog =
+  import.meta.env.MODE === 'demo'
+    ? {
+        ...liveCatalog,
+        categories: async () => demoCategories,
+        services: async (categoryId) =>
+          categoryId
+            ? demoServices.filter((service) => service.categoryId === categoryId)
+            : demoServices,
+        technicians: async () => [],
+      }
+    : liveCatalog;
