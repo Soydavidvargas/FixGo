@@ -1,5 +1,11 @@
 # Guía de Despliegue Frontend en Vercel y Proxy HTTPS — FixGo
 
+## Demostración académica estática (v1.2.0)
+
+En Vercel, dejar **Root Directory** vacío (raíz del repositorio), elegir **Vite** y **Node.js 24.x**. Los comandos de `vercel.json` son `npm ci` y `npm run build:frontend`, con salida `frontend/dist`. La instalación usa el lockfile compartido y la publicación solo sirve el frontend. No se requieren variables de entorno para esta publicación estática. El frontend conserva sus llamadas a la API, por lo que el catálogo conectado, el registro y las áreas privadas requieren un backend. El fallback SPA excluye `/api` y `/assets`.
+
+Las secciones siguientes describen una configuración de referencia para staging con backend autorizado. Sus indicaciones sobre el proxy no se aplican al `vercel.json` de la demo.
+
 Esta guía complementa el [manual técnico](SPRINT4_RELEASE_RUNBOOK.md). Describe la configuración que debe verificarse en staging autorizado para el frontend SPA y las cookies de sesión `HttpOnly`. [Reescrituras de Vercel](https://vercel.com/docs/routing/rewrites)
 
 ---
